@@ -1,0 +1,48 @@
+{
+  "name": "@climeqai/mcp-server",
+  "version": "1.2.0",
+  "description": "Official 23-tool Model Context Protocol (MCP) Server for ClimeqAI & VALENQ Engine — automated carbon accounting, global & custom emission factors, product life-cycle impact (LCA), supply chain ESG, and Digital Product Passports.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "climeqai-mcp": "./bin/climeqai-mcp.mjs"
+  },
+  "main": "./bin/climeqai-mcp.mjs",
+  "files": [
+    "bin/",
+    "schemas/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node ./bin/climeqai-mcp.mjs",
+    "test": "node --test ./test/mcp-server.test.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "climeqai",
+    "valenq-engine",
+    "carbon-accounting",
+    "ghg-protocol",
+    "cbam",
+    "pcf",
+    "lca",
+    "digital-product-passport",
+    "iso-14067",
+    "iso-14083",
+    "sustainability",
+    "ai-agents"
+  ],
+  "homepage": "https://climeqai.com/docs?lang=en",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/climeqai/mcp-server.git"
+  },
+  "bugs": {
+    "url": "https://github.com/climeqai/mcp-server/issues"
+  }
+}

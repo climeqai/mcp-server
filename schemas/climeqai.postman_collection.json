@@ -1,0 +1,1603 @@
+{
+  "info": {
+    "_postman_id": "a338f702-4f12-516b-92a7-fbf6122a5ecd",
+    "name": "ClimeqAI & VALENQ Engine Official M2M API Collection (v1.2)",
+    "description": "Official isolated public OpenAPI 3.1 specification for **ClimeqAI** (`app.climeqai.com`) and its core AI sub-engine **VALENQ Engine**.\n\n### Authentication & Tenant Isolation\nAll `/api/v1/integrations/*` endpoints require an organization-bound M2M API key passed in the `X-Api-Key: sust_<48_hex>` header. Public Digital Product Passport verification endpoints (`/api/public/dpp/*`) are unauthenticated by design per EU ESPR & GS1 Digital Link standards.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "X-Api-Key",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{apiKey}}",
+        "type": "string"
+      },
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://app.climeqai.com",
+      "type": "string"
+    },
+    {
+      "key": "apiKey",
+      "value": "sust_replace_with_your_48_hex_api_key",
+      "type": "string"
+    },
+    {
+      "key": "dataVersion",
+      "value": "^2026.1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Catalog & Discovery",
+      "item": [
+        {
+          "name": "Search global & organization-private emission factors (GET /api/v1/integrations/data/search)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/data/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "data",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "query",
+                  "value": "structural steel",
+                  "disabled": false
+                },
+                {
+                  "key": "category",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "region",
+                  "value": "TR",
+                  "disabled": false
+                },
+                {
+                  "key": "year",
+                  "value": "2025",
+                  "disabled": false
+                },
+                {
+                  "key": "source",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "unitType",
+                  "value": "Weight",
+                  "disabled": false
+                },
+                {
+                  "key": "dataVersion",
+                  "value": "^2026.1",
+                  "disabled": false
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "Searches governed global datasets and organization-owned private factors with anti-scraping pagination (`page <= 5`, `pageSize <= 20`).\n\n**Required API Key Scope:** `factors:search`"
+          },
+          "response": []
+        },
+        {
+          "name": "List physical unit families & supported ISO 4217 currencies (GET /api/v1/integrations/data/unit-types)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/data/unit-types",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "data",
+                "unit-types"
+              ]
+            },
+            "description": "Returns all physical unit families (`Energy`, `Weight`, `Volume`, `Distance`, `WeightOverDistance`, `PassengerOverDistance`, `Area`, `Number`, `Time`) and supported ISO 4217 monetary currencies.\n\n**Required API Key Scope:** `factors:search`"
+          },
+          "response": []
+        },
+        {
+          "name": "List supported ISO countries, sub-regions & geographic fallback chains (GET /api/v1/integrations/data/regions)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/data/regions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "data",
+                "regions"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "TR",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "Returns canonical ISO-3166 country codes, continental regions, sub-national zones, and hierarchical `fallbackChain` resolution.\n\n**Required API Key Scope:** `factors:search`"
+          },
+          "response": []
+        },
+        {
+          "name": "List emission factor catalog releases & changelogs (GET /api/v1/integrations/data/versions)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/data/versions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "data",
+                "versions"
+              ]
+            },
+            "description": "Returns static (`2026.1`) and dynamic (`^2026.1`) data release versions, factor counts, datasets, and `changelogMarkdown`.\n\n**Required API Key Scope:** `factors:search`"
+          },
+          "response": []
+        },
+        {
+          "name": "List organization-owned private emission factors (GET /api/v1/integrations/private-factors)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/private-factors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "private-factors"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": false
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "Lists supplier-specific EPD or primary LCA emission factors belonging exclusively to the authenticated tenant.\n\n**Required API Key Scope:** `private-factors:read`"
+          },
+          "response": []
+        },
+        {
+          "name": "Create a tenant-isolated private emission factor (POST /api/v1/integrations/private-factors)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/private-factors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "private-factors"
+              ]
+            },
+            "description": "Creates a supplier EPD or primary facility emission factor immediately usable in `/emissions/calculate` and `VALENQ Engine` (`accessType: \"private\"`).\n\n**Required API Key Scope:** `private-factors:write`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Supplier Low-Clinker Cement CEM II/B-M\",\n  \"activityId\": \"supplier_cement_cem2_bm\",\n  \"category\": \"Building Materials\",\n  \"region\": \"TR\",\n  \"year\": 2025,\n  \"unit\": \"kg\",\n  \"co2eTotal\": 0.512,\n  \"source\": \"Verified Supplier EPD\",\n  \"sourceLcaActivity\": \"cradle_to_gate\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete an organization-owned private emission factor (DELETE /api/v1/integrations/private-factors/{id})",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/private-factors/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "private-factors",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "sample-id"
+                }
+              ]
+            },
+            "description": "Removes a private factor owned by the authenticated organization.\n\n**Required API Key Scope:** `private-factors:delete`"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Core Emissions & Ledger",
+      "item": [
+        {
+          "name": "Calculate GHG emissions (stateless, persistent ledger, async queue, or blockchain-anchored) (POST /api/v1/integrations/emissions/calculate)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/emissions/calculate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "emissions",
+                "calculate"
+              ]
+            },
+            "description": "Unified multi-tier GHG calculation endpoint supporting deterministic `emissionFactorId`/`activityCode`, strict `regionFallback`/`yearFallback`, tenant custom mapping rules, and VALENQ Engine fallback.\n\n**Required API Key Scope:** `emissions:calculate (or emissions:write when persist=true / async=true)`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activityCode\": \"steel_section_structural\",\n  \"description\": \"Structural steel beams S355\",\n  \"scope\": 3,\n  \"amount\": 12500,\n  \"unit\": \"kg\",\n  \"region\": \"DE\",\n  \"regionFallback\": true,\n  \"year\": 2025,\n  \"yearFallback\": true,\n  \"dataVersion\": \"^2026.1\",\n  \"calculationMethod\": \"ar6\",\n  \"persist\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Batch calculate up to 100 emission items with index-preserving partial failure status (POST /api/v1/integrations/emissions/calculate/batch)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/emissions/calculate/batch",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "emissions",
+                "calculate",
+                "batch"
+              ]
+            },
+            "description": "Executes up to 100 calculations in a single call, returning per-item `index`, `success`, `errorCode`, and aggregated `totalCO2eKg`.\n\n**Required API Key Scope:** `emissions:calculate`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"description\": \"Diesel fuel generator\",\n      \"scope\": 1,\n      \"amount\": 250,\n      \"unit\": \"L\",\n      \"region\": \"TR\"\n    },\n    {\n      \"description\": \"Purchased electricity\",\n      \"scope\": 2,\n      \"amount\": 4800,\n      \"unit\": \"kWh\",\n      \"region\": \"TR\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Retrieve a persisted emission record, audit trail & blockchain proof (GET /api/v1/integrations/emissions/{id})",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/emissions/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "emissions",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "sample-id"
+                }
+              ]
+            },
+            "description": "Fetches full GHG constituent gas breakdown, `sourceTrailJson` provenance, and SHA-256 `blockchainProof` for a persisted emission record.\n\n**Required API Key Scope:** `emissions:read`"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "VALENQ Engine Mapping Agent v1",
+      "item": [
+        {
+          "name": "Suggest ranked emission factors from unstructured ERP / invoice text (Mapping Agent v1) (POST /api/v1/integrations/mapping-agent/suggest)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/mapping-agent/suggest",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "mapping-agent",
+                "suggest"
+              ]
+            },
+            "description": "Uses ClimeqAI's VALENQ Engine sub-engine (hybrid semantic vector + domain LLM reranker) to suggest top candidate emission factors with PACT v2.2 `dqi`, `qualityLabel`, `top1Explanation`, and structured `notices[]`.\n\n**Required API Key Scope:** `factors:search or emissions:calculate`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Hot rolled structural steel plates S355JR\",\n  \"unit\": \"kg\",\n  \"region\": \"TR\",\n  \"regionFallback\": true,\n  \"excludeSource\": [\n    \"Deprecated Archive\"\n  ],\n  \"accessType\": \"all\",\n  \"effort\": \"high\",\n  \"explainResults\": true,\n  \"limit\": 5,\n  \"dataVersion\": \"^2026.1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Autonomously map unstructured text & calculate GHG emissions with CPI deflation (Mapping Agent v1) (POST /api/v1/integrations/mapping-agent/estimate)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/mapping-agent/estimate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "mapping-agent",
+                "estimate"
+              ]
+            },
+            "description": "Maps raw invoice/BOM text to the optimal physical or monetary factor, applies compound currency-aligned CPI inflation adjustment (`applyInflationAdjustment`), and returns `co2eTotalKg`, PACT `dqi`, `uncertaintyRangeKg`, and `notices[]`.\n\n**Required API Key Scope:** `emissions:calculate (or emissions:write when persist=true)`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Enterprise cloud security & managed SOC consulting services\",\n  \"amount\": 18500,\n  \"unit\": \"EUR\",\n  \"region\": \"DE\",\n  \"regionFallback\": true,\n  \"applyInflationAdjustment\": 2026,\n  \"effort\": \"high\",\n  \"explainResults\": true,\n  \"dataVersion\": \"^2026.1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Batch AI-map & calculate up to 100 unstructured ERP / BOM lines (POST /api/v1/integrations/mapping-agent/estimate/batch)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/mapping-agent/estimate/batch",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "mapping-agent",
+                "estimate",
+                "batch"
+              ]
+            },
+            "description": "Processes up to 100 raw purchase order or BOM lines in parallel via VALENQ Engine, optionally exporting an OpenLCA JSON-LD package.\n\n**Required API Key Scope:** `emissions:calculate`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dataVersion\": \"^2026.1\",\n  \"items\": [\n    {\n      \"lineId\": \"PO-101\",\n      \"text\": \"Corrugated cardboard packaging boxes\",\n      \"amount\": 850,\n      \"unit\": \"kg\",\n      \"region\": \"TR\"\n    },\n    {\n      \"lineId\": \"PO-102\",\n      \"text\": \"Management & legal advisory invoice\",\n      \"amount\": 12000,\n      \"unit\": \"EUR\",\n      \"region\": \"DE\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Calculate physical or spend-based emissions from UNSPSC, NAICS, ISIC, NACE, MCC, or HS codes (POST /api/v1/integrations/classifications/estimate)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/classifications/estimate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "classifications",
+                "estimate"
+              ]
+            },
+            "description": "Maps standard procurement, customs, or merchant category codes directly to physical or EEIO emission factors.\n\n**Required API Key Scope:** `emissions:calculate`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"classificationType\": \"UNSPSC\",\n  \"classificationCode\": \"43211503\",\n  \"amount\": 25000,\n  \"unitOrCurrency\": \"EUR\",\n  \"regionCode\": \"DE\",\n  \"year\": 2026\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Energy Calculators",
+      "item": [
+        {
+          "name": "Calculate Scope 2 dual reporting (Location + AIB Residual Mix Market) & Scope 3.3 FERA (POST /api/v1/integrations/energy/electricity)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/energy/electricity",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "energy",
+                "electricity"
+              ]
+            },
+            "description": "Computes GHG Protocol Scope 2 Location-Based and Market-Based emissions (supporting GO, I-REC, YEK-G, PPA) alongside Scope 3 Category 3 upstream WTT and T&D losses.\n\n**Required API Key Scope:** `emissions:calculate`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 125000,\n  \"unit\": \"kWh\",\n  \"countryOrGridZone\": \"TR\",\n  \"year\": 2026,\n  \"contractType\": \"YEK-G\",\n  \"greenElectricityKwh\": 50000,\n  \"includeWttAndTd\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Calculate Scope 1 direct combustion (TTW), biofuel blends & Scope 3.3 upstream WTT (POST /api/v1/integrations/energy/fuel)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/energy/fuel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "energy",
+                "fuel"
+              ]
+            },
+            "description": "Supports fossil fuels, biodiesel (`B5`–`B100`), bioethanol (`E5`–`E100`), `HVO100`, `SAF`, and `hydrogen` mass/energy conversions with separate out-of-scope biogenic CO2 reporting.\n\n**Required API Key Scope:** `emissions:calculate`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fuelType\": \"diesel_b7\",\n  \"amount\": 2400,\n  \"unit\": \"L\",\n  \"region\": \"TR\",\n  \"calculationMethod\": \"ar6\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Calculate Scope 2 purchased district heating, steam, hot water & cooling + Scope 3.3 FERA (POST /api/v1/integrations/energy/heat)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/energy/heat",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "energy",
+                "heat"
+              ]
+            },
+            "description": "Computes Scope 2 thermal energy emissions plus configurable distribution network thermal losses and upstream WTT.\n\n**Required API Key Scope:** `emissions:calculate`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"energyType\": \"steam\",\n  \"amount\": 85,\n  \"unit\": \"MWh\",\n  \"region\": \"DE\",\n  \"thermalLossPercent\": 5.0,\n  \"includeWttAndThermalLosses\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Logistics, Travel & Procurement",
+      "item": [
+        {
+          "name": "Calculate ISO 14083 / GLEC v3.2 multimodal freight & logistics hub emissions (POST /api/v1/integrations/freight/intermodal)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/freight/intermodal",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "freight",
+                "intermodal"
+              ]
+            },
+            "description": "Computes WTW (TTW + WTT) emissions across Road, Sea, Air, and Rail legs plus transshipment terminal/warehouse hubs and reefer uplift.\n\n**Required API Key Scope:** `emissions:calculate`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"originCountry\": \"TR\",\n  \"originCity\": \"Istanbul\",\n  \"destinationCountry\": \"DE\",\n  \"destinationCity\": \"Munich\",\n  \"transportMode\": \"Auto\",\n  \"cargoWeightTons\": 22.5,\n  \"isRefrigerated\": false,\n  \"supplyChainStage\": \"Upstream\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Calculate Scope 3.1 spend-based emissions (EXIOBASE Basic Price + IMF WEO CPI) (POST /api/v1/integrations/procurement/spend)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/procurement/spend",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "procurement",
+                "spend"
+              ]
+            },
+            "description": "Strips tax/trade/transport purchaser margins to Basic Price and applies IMF WEO currency-aligned inflation adjustment.\n\n**Required API Key Scope:** `emissions:calculate`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 60000,\n  \"currency\": \"EUR\",\n  \"category\": \"IT_SERVICES\",\n  \"spendYear\": 2026,\n  \"countryCode\": \"DE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Batch calculate up to 100 Scope 3.1 procurement spend items (index-preserving) (POST /api/v1/integrations/procurement/spend/batch)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/procurement/spend/batch",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "procurement",
+                "spend",
+                "batch"
+              ]
+            },
+            "description": "Processes up to 100 spend lines and returns index-aligned `results` and per-row `itemStatuses`.\n\n**Required API Key Scope:** `emissions:calculate`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"amount\": 25000,\n      \"currency\": \"EUR\",\n      \"category\": \"IT_SERVICES\",\n      \"spendYear\": 2026,\n      \"countryCode\": \"DE\"\n    },\n    {\n      \"amount\": 180000,\n      \"currency\": \"TRY\",\n      \"category\": \"LOGISTICS\",\n      \"spendYear\": 2026,\n      \"countryCode\": \"TR\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Calculate Scope 3.6 business air travel (IATA Great-Circle + cabin class + separate RFI) (POST /api/v1/integrations/travel/air)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/travel/air",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "travel",
+                "air"
+              ]
+            },
+            "description": "Computes flight TTW + WTT emissions from IATA airport codes with cabin-class seating multipliers and ISO 14083 separate Radiative Forcing disclosure.\n\n**Required API Key Scope:** `emissions:calculate`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"origin\": \"IST\",\n  \"destination\": \"LHR\",\n  \"passengers\": 2,\n  \"cabinClass\": \"business\",\n  \"roundTrip\": true,\n  \"includeRadiativeForcing\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Calculate Scope 3.6 car, taxi, bus & electrified rail travel (POST /api/v1/integrations/travel/ground)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/travel/ground",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "travel",
+                "ground"
+              ]
+            },
+            "description": "Computes passenger ground transport emissions supporting powertrain, vehicle segment, and rail electrification share.\n\n**Required API Key Scope:** `emissions:calculate`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"travelMode\": \"high_speed_rail\",\n  \"distanceKm\": 520,\n  \"passengers\": 1,\n  \"countryCode\": \"DE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Calculate Scope 3.6 hotel accommodation (room-night or spend-based) (POST /api/v1/integrations/travel/hotel)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/travel/hotel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "travel",
+                "hotel"
+              ]
+            },
+            "description": "Computes country/star-adjusted hotel room-night emissions or falls back to spend-based hospitality factors.\n\n**Required API Key Scope:** `emissions:calculate`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"countryCode\": \"DE\",\n  \"city\": \"Frankfurt\",\n  \"hotelNights\": 3,\n  \"rooms\": 1,\n  \"starRating\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Calculate Scope 3.7 employee commuting & remote-work home energy (POST /api/v1/integrations/travel/commuting)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/travel/commuting",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "travel",
+                "commuting"
+              ]
+            },
+            "description": "Computes annual employee commuting TTW + WTT emissions alongside teleworking home electricity consumption.\n\n**Required API Key Scope:** `emissions:calculate`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeesCount\": 150,\n  \"workingDaysPerYear\": 160,\n  \"oneWayCommuteDistanceKm\": 16.0,\n  \"travelMode\": \"car\",\n  \"fuelOrPowertrain\": \"hybrid\",\n  \"remoteWorkingDaysPerYear\": 60,\n  \"remoteWorkDailyElectricityKwh\": 2.8,\n  \"countryCode\": \"TR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Product Carbon Footprint (PCF)",
+      "item": [
+        {
+          "name": "Calculate ISO 14067 / WBCSD PACT Product Carbon Footprint from Bill of Materials (BOM) (POST /api/v1/integrations/pcf/estimate)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/pcf/estimate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "pcf",
+                "estimate"
+              ]
+            },
+            "description": "Computes Cradle-to-Gate or Cradle-to-Grave PCF including scrap rates, ISO 14067 Annex D recycled content allocation, manufacturing energy, transport legs, and facility overhead.\n\n**Required API Key Scope:** `emissions:calculate`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productName\": \"Industrial Circulation Pump CP-400\",\n  \"boundaryType\": \"CradleToGate\",\n  \"referenceFlowAmount\": 1,\n  \"referenceFlowUnit\": \"unit\",\n  \"primaryRegionOfUse\": \"EU\",\n  \"components\": [\n    {\n      \"materialName\": \"Cast Iron EN-GJL-250\",\n      \"weightKg\": 18.5,\n      \"region\": \"TR\",\n      \"recycledContentPercent\": 35,\n      \"scrapRatePercent\": 6\n    },\n    {\n      \"materialName\": \"Copper Winding Wire\",\n      \"weightKg\": 3.2,\n      \"region\": \"DE\",\n      \"recycledContentPercent\": 20,\n      \"scrapRatePercent\": 3\n    }\n  ],\n  \"manufacturing\": {\n    \"electricityKwh\": 42.0,\n    \"gridZone\": \"TR\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AI BOM-less Product Carbon Footprint screening from product name or HS/UNSPSC code (POST /api/v1/integrations/pcf/screen)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/pcf/screen",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "pcf",
+                "screen"
+              ]
+            },
+            "description": "Estimates mass composition and Cradle-to-Gate carbon footprint for supplier products when a detailed BOM is unavailable.\n\n**Required API Key Scope:** `emissions:calculate`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productName\": \"14-inch Enterprise Aluminum Laptop\",\n  \"productCategory\": \"electronics\",\n  \"hsOrUnspscCode\": \"847130\",\n  \"totalWeightKg\": 1.45,\n  \"manufacturingRegion\": \"TW\",\n  \"destinationRegion\": \"DE\",\n  \"transportMode\": \"Air\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Enterprise Modules (CBAM, Cloud & IoT)",
+      "item": [
+        {
+          "name": "Calculate EU CBAM (Regulation 2023/956) embedded emissions & net EUR certificate liability (POST /api/v1/integrations/cbam/estimate)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/cbam/estimate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "cbam",
+                "estimate"
+              ]
+            },
+            "description": "Computes direct, indirect, and precursor embedded emissions by CN code, applies 2026–2034 EU ETS free allocation phase-out benchmarks, deducts origin carbon price paid, and returns net payable CBAM certificate cost in EUR.\n\n**Required API Key Scope:** `emissions:calculate`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cnCode\": \"7208\",\n  \"productDescription\": \"Hot-rolled flat steel coils\",\n  \"netMassTons\": 250.0,\n  \"originCountry\": \"TR\",\n  \"directEmissionsTco2ePerTon\": 1.62,\n  \"electricityConsumptionMwhPerTon\": 0.45,\n  \"carbonPricePaidInOriginEurPerTon\": 0,\n  \"euEtsCarbonPriceEurPerTon\": 75.0,\n  \"reportingYear\": 2026\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Calculate AWS, Azure & GCP cloud workload operational & embodied hardware emissions (POST /api/v1/integrations/cloud/calculate)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/cloud/calculate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "cloud",
+                "calculate"
+              ]
+            },
+            "description": "Computes PUE-adjusted compute, memory, storage, and network operational emissions plus Scope 3 server hardware embodied carbon without exposing raw grid telemetry.\n\n**Required API Key Scope:** `emissions:calculate`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"provider\": \"aws\",\n  \"region\": \"eu-central-1\",\n  \"vcpuHours\": 7200,\n  \"memoryGbHours\": 28800,\n  \"storageGbHours\": 360000,\n  \"storageType\": \"ssd\",\n  \"networkEgressGb\": 500,\n  \"includeEmbodiedEmissions\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ingest smart-meter / SCADA / IoT consumption reading and convert to GHG record (POST /api/v1/integrations/telemetry/push)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/telemetry/push",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "telemetry",
+                "push"
+              ]
+            },
+            "description": "Normalizes physical meter readings (`kWh`, `MWh`, `m3`, `kg`), converts to audited GHG records, and triggers anomaly alerts when exceeding threshold.\n\n**Required API Key Scope:** `emissions:write`",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceId\": \"meter-ankara-plant-01\",\n  \"sourceType\": \"Electricity\",\n  \"scope\": 2,\n  \"value\": 4250.5,\n  \"unit\": \"kWh\",\n  \"region\": \"TR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get latest ingestion status & cumulative emissions for an IoT meter/device (GET /api/v1/integrations/telemetry/status/{deviceId})",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/telemetry/status/:deviceId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "telemetry",
+                "status",
+                ":deviceId"
+              ],
+              "variable": [
+                {
+                  "key": "deviceId",
+                  "value": "sample-deviceId"
+                }
+              ]
+            },
+            "description": "Returns connection health and last recorded reading for `deviceId`.\n\n**Required API Key Scope:** `emissions:read`"
+          },
+          "response": []
+        },
+        {
+          "name": "List raw telemetry sensor readings linked to an emission record (GET /api/v1/integrations/telemetry/details/{emissionRecordId})",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{apiKey}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/integrations/telemetry/details/:emissionRecordId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "integrations",
+                "telemetry",
+                "details",
+                ":emissionRecordId"
+              ],
+              "variable": [
+                {
+                  "key": "emissionRecordId",
+                  "value": "sample-emissionRecordId"
+                }
+              ]
+            },
+            "description": "Returns up to 500 granular sensor readings aggregated into `emissionRecordId`.\n\n**Required API Key Scope:** `emissions:read`"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Digital Product Passport (GS1 & W3C Public)",
+      "item": [
+        {
+          "name": "Resolve EU ESPR Digital Product Passport via GS1 Digital Link (`01/{gtin}/21/{serial}`) (GET /api/public/dpp/01/{gtin}/21/{serial})",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/dpp/01/:gtin/21/:serial",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "dpp",
+                "01",
+                ":gtin",
+                "21",
+                ":serial"
+              ],
+              "variable": [
+                {
+                  "key": "gtin",
+                  "value": "sample-gtin"
+                },
+                {
+                  "key": "serial",
+                  "value": "sample-serial"
+                }
+              ]
+            },
+            "description": "Publicly resolves a signed W3C Verifiable Credential & ISO 14067 PCF summary for a serialized product without requiring an API key."
+          },
+          "response": []
+        },
+        {
+          "name": "Resolve Digital Product Passport by unique passport identifier (GET /api/public/dpp/resolve/{uid})",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/dpp/resolve/:uid",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "dpp",
+                "resolve",
+                ":uid"
+              ],
+              "variable": [
+                {
+                  "key": "uid",
+                  "value": "sample-uid"
+                }
+              ]
+            },
+            "description": "Publicly resolves a Digital Product Passport record and ES256 JWS credential proof by UID."
+          },
+          "response": []
+        },
+        {
+          "name": "Retrieve W3C `did:web` public key document (`did.json`) for DPP signature verification (GET /api/public/dpp/did/{orgId}/did.json)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/dpp/did/:orgId/did.json",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "dpp",
+                "did",
+                ":orgId",
+                "did.json"
+              ],
+              "variable": [
+                {
+                  "key": "orgId",
+                  "value": "sample-orgId"
+                }
+              ]
+            },
+            "description": "Returns the NIST P-256 (`ES256`) public key JWK in standard W3C DID Document format."
+          },
+          "response": []
+        },
+        {
+          "name": "Cryptographically verify a W3C Verifiable Credential / ES256 JWS proof (POST /api/public/dpp/verify-wallet-credential)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/public/dpp/verify-wallet-credential",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "dpp",
+                "verify-wallet-credential"
+              ]
+            },
+            "description": "Verifies signature integrity and issuer DID authenticity of a Digital Product Passport credential.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

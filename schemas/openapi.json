@@ -1,0 +1,6112 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://spec.openapis.org/oas/3.1/dialect/base",
+  "info": {
+    "title": "ClimeqAI M2M Carbon Intelligence & VALENQ Engine REST API",
+    "version": "1.2.0",
+    "summary": "Enterprise GHG Accounting, VALENQ Engine Mapping Agent v1, Domain Calculators, EU CBAM, ISO 14067 PCF & GS1 Digital Product Passport API.",
+    "description": "Official isolated public OpenAPI 3.1 specification for **ClimeqAI** (`app.climeqai.com`) and its core AI sub-engine **VALENQ Engine**.\n\n### Authentication & Tenant Isolation\nAll `/api/v1/integrations/*` endpoints require an organization-bound M2M API key passed in the `X-Api-Key: sust_<48_hex>` header. Public Digital Product Passport verification endpoints (`/api/public/dpp/*`) are unauthenticated by design per EU ESPR & GS1 Digital Link standards.",
+    "contact": {
+      "name": "ClimeqAI Engineering & API Support",
+      "url": "https://climeqai.com/docs"
+    },
+    "license": {
+      "name": "ClimeqAI Commercial API Terms",
+      "url": "https://climeqai.com/terms"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://app.climeqai.com",
+      "description": "ClimeqAI Production API Gateway"
+    },
+    {
+      "url": "https://climeqai.com",
+      "description": "ClimeqAI Primary Domain Gateway"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Catalog & Discovery",
+      "description": "Emission factor search, physical/currency unit discovery, region fallback chains, data versions & private factors."
+    },
+    {
+      "name": "Core Emissions & Ledger",
+      "description": "Multi-mode single & batch GHG calculation, persistent carbon ledger, async queue & blockchain anchoring."
+    },
+    {
+      "name": "VALENQ Engine Mapping Agent v1",
+      "description": "Semantic factor suggestion, autonomous mapping + CPI-deflated estimation, 100-item AI batch & taxonomy codes."
+    },
+    {
+      "name": "Energy Calculators",
+      "description": "Scope 2 dual reporting (Location + AIB Residual Mix), Scope 1 fuel/biofuel blends, district heat/steam & Scope 3.3 FERA."
+    },
+    {
+      "name": "Logistics, Travel & Procurement",
+      "description": "ISO 14083 / GLEC v3.2 intermodal freight, EXIOBASE spend-based Scope 3.1, air/ground/hotel travel & Category 7 commuting."
+    },
+    {
+      "name": "Product Carbon Footprint (PCF)",
+      "description": "ISO 14067 / WBCSD PACT BOM-based LCA calculator & AI BOM-less product carbon screening."
+    },
+    {
+      "name": "Enterprise Modules (CBAM, Cloud & IoT)",
+      "description": "EU CBAM Regulation 2023/956 liability calculator, AWS/Azure/GCP cloud carbon & smart-meter IoT ingestion."
+    },
+    {
+      "name": "Digital Product Passport (GS1 & W3C Public)",
+      "description": "Unauthenticated EU ESPR GS1 Digital Link resolution, W3C DID documents & ES256 credential verification."
+    }
+  ],
+  "paths": {
+    "/api/v1/integrations/data/search": {
+      "get": {
+        "tags": [
+          "Catalog & Discovery"
+        ],
+        "operationId": "searchEmissionFactors",
+        "summary": "Search global & organization-private emission factors",
+        "description": "Searches governed global datasets and organization-owned private factors with anti-scraping pagination (`page <= 5`, `pageSize <= 20`).\n\n**Required API Key Scope:** `factors:search`",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "structural steel"
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "TR"
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "example": 2025
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "unitType",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "Weight"
+          },
+          {
+            "name": "dataVersion",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "^2026.1"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5,
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or mutually exclusive parameters (`invalid_input`, `batch_limit_exceeded`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, expired, or revoked `X-Api-Key`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `apikey_scope` (`missing_api_scope`), cross-tenant violation, or dataset license restriction (`license_restricted`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource or matching emission factor not found (`no_emission_factors_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-key rate limit (60 req/min) or monthly SaaS API quota exceeded (`rate_limit_exceeded`, `quota_exceeded`).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/data/unit-types": {
+      "get": {
+        "tags": [
+          "Catalog & Discovery"
+        ],
+        "operationId": "getSupportedUnitTypes",
+        "summary": "List physical unit families & supported ISO 4217 currencies",
+        "description": "Returns all physical unit families (`Energy`, `Weight`, `Volume`, `Distance`, `WeightOverDistance`, `PassengerOverDistance`, `Area`, `Number`, `Time`) and supported ISO 4217 monetary currencies.\n\n**Required API Key Scope:** `factors:search`",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or mutually exclusive parameters (`invalid_input`, `batch_limit_exceeded`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, expired, or revoked `X-Api-Key`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `apikey_scope` (`missing_api_scope`), cross-tenant violation, or dataset license restriction (`license_restricted`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource or matching emission factor not found (`no_emission_factors_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-key rate limit (60 req/min) or monthly SaaS API quota exceeded (`rate_limit_exceeded`, `quota_exceeded`).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/data/regions": {
+      "get": {
+        "tags": [
+          "Catalog & Discovery"
+        ],
+        "operationId": "getSupportedRegions",
+        "summary": "List supported ISO countries, sub-regions & geographic fallback chains",
+        "description": "Returns canonical ISO-3166 country codes, continental regions, sub-national zones, and hierarchical `fallbackChain` resolution.\n\n**Required API Key Scope:** `factors:search`",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "TR"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or mutually exclusive parameters (`invalid_input`, `batch_limit_exceeded`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, expired, or revoked `X-Api-Key`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `apikey_scope` (`missing_api_scope`), cross-tenant violation, or dataset license restriction (`license_restricted`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource or matching emission factor not found (`no_emission_factors_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-key rate limit (60 req/min) or monthly SaaS API quota exceeded (`rate_limit_exceeded`, `quota_exceeded`).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/data/versions": {
+      "get": {
+        "tags": [
+          "Catalog & Discovery"
+        ],
+        "operationId": "getDataVersions",
+        "summary": "List emission factor catalog releases & changelogs",
+        "description": "Returns static (`2026.1`) and dynamic (`^2026.1`) data release versions, factor counts, datasets, and `changelogMarkdown`.\n\n**Required API Key Scope:** `factors:search`",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or mutually exclusive parameters (`invalid_input`, `batch_limit_exceeded`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, expired, or revoked `X-Api-Key`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `apikey_scope` (`missing_api_scope`), cross-tenant violation, or dataset license restriction (`license_restricted`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource or matching emission factor not found (`no_emission_factors_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-key rate limit (60 req/min) or monthly SaaS API quota exceeded (`rate_limit_exceeded`, `quota_exceeded`).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/private-factors": {
+      "get": {
+        "tags": [
+          "Catalog & Discovery"
+        ],
+        "operationId": "listPrivateFactors",
+        "summary": "List organization-owned private emission factors",
+        "description": "Lists supplier-specific EPD or primary LCA emission factors belonging exclusively to the authenticated tenant.\n\n**Required API Key Scope:** `private-factors:read`",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or mutually exclusive parameters (`invalid_input`, `batch_limit_exceeded`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, expired, or revoked `X-Api-Key`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `apikey_scope` (`missing_api_scope`), cross-tenant violation, or dataset license restriction (`license_restricted`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource or matching emission factor not found (`no_emission_factors_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-key rate limit (60 req/min) or monthly SaaS API quota exceeded (`rate_limit_exceeded`, `quota_exceeded`).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Catalog & Discovery"
+        ],
+        "operationId": "createPrivateFactor",
+        "summary": "Create a tenant-isolated private emission factor",
+        "description": "Creates a supplier EPD or primary facility emission factor immediately usable in `/emissions/calculate` and `VALENQ Engine` (`accessType: \"private\"`).\n\n**Required API Key Scope:** `private-factors:write`",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrivateFactorCreateRequest"
+              },
+              "example": {
+                "name": "Supplier Low-Clinker Cement CEM II/B-M",
+                "activityId": "supplier_cement_cem2_bm",
+                "category": "Building Materials",
+                "region": "TR",
+                "year": 2025,
+                "unit": "kg",
+                "co2eTotal": 0.512,
+                "source": "Verified Supplier EPD",
+                "sourceLcaActivity": "cradle_to_gate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Calculation or operation completed successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or mutually exclusive parameters (`invalid_input`, `batch_limit_exceeded`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, expired, or revoked `X-Api-Key`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `apikey_scope` (`missing_api_scope`), cross-tenant violation, or dataset license restriction (`license_restricted`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource or matching emission factor not found (`no_emission_factors_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-key rate limit (60 req/min) or monthly SaaS API quota exceeded (`rate_limit_exceeded`, `quota_exceeded`).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/private-factors/{id}": {
+      "delete": {
+        "tags": [
+          "Catalog & Discovery"
+        ],
+        "operationId": "deletePrivateFactor",
+        "summary": "Delete an organization-owned private emission factor",
+        "description": "Removes a private factor owned by the authenticated organization.\n\n**Required API Key Scope:** `private-factors:delete`",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or mutually exclusive parameters (`invalid_input`, `batch_limit_exceeded`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, expired, or revoked `X-Api-Key`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `apikey_scope` (`missing_api_scope`), cross-tenant violation, or dataset license restriction (`license_restricted`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource or matching emission factor not found (`no_emission_factors_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-key rate limit (60 req/min) or monthly SaaS API quota exceeded (`rate_limit_exceeded`, `quota_exceeded`).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/emissions/calculate": {
+      "post": {
+        "tags": [
+          "Core Emissions & Ledger"
+        ],
+        "operationId": "calculateEmission",
+        "summary": "Calculate GHG emissions (stateless, persistent ledger, async queue, or blockchain-anchored)",
+        "description": "Unified multi-tier GHG calculation endpoint supporting deterministic `emissionFactorId`/`activityCode`, strict `regionFallback`/`yearFallback`, tenant custom mapping rules, and VALENQ Engine fallback.\n\n**Required API Key Scope:** `emissions:calculate (or emissions:write when persist=true / async=true)`",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalculateEmissionRequest"
+              },
+              "example": {
+                "activityCode": "steel_section_structural",
+                "description": "Structural steel beams S355",
+                "scope": 3,
+                "amount": 12500,
+                "unit": "kg",
+                "region": "DE",
+                "regionFallback": true,
+                "year": 2025,
+                "yearFallback": true,
+                "dataVersion": "^2026.1",
+                "calculationMethod": "ar6",
+                "persist": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Calculation or operation completed successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or mutually exclusive parameters (`invalid_input`, `batch_limit_exceeded`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, expired, or revoked `X-Api-Key`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `apikey_scope` (`missing_api_scope`), cross-tenant violation, or dataset license restriction (`license_restricted`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource or matching emission factor not found (`no_emission_factors_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-key rate limit (60 req/min) or monthly SaaS API quota exceeded (`rate_limit_exceeded`, `quota_exceeded`).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/emissions/calculate/batch": {
+      "post": {
+        "tags": [
+          "Core Emissions & Ledger"
+        ],
+        "operationId": "calculateEmissionBatch",
+        "summary": "Batch calculate up to 100 emission items with index-preserving partial failure status",
+        "description": "Executes up to 100 calculations in a single call, returning per-item `index`, `success`, `errorCode`, and aggregated `totalCO2eKg`.\n\n**Required API Key Scope:** `emissions:calculate`",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalculateEmissionBatchRequest"
+              },
+              "example": {
+                "items": [
+                  {
+                    "description": "Diesel fuel generator",
+                    "scope": 1,
+                    "amount": 250,
+                    "unit": "L",
+                    "region": "TR"
+                  },
+                  {
+                    "description": "Purchased electricity",
+                    "scope": 2,
+                    "amount": 4800,
+                    "unit": "kWh",
+                    "region": "TR"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Calculation or operation completed successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or mutually exclusive parameters (`invalid_input`, `batch_limit_exceeded`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, expired, or revoked `X-Api-Key`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `apikey_scope` (`missing_api_scope`), cross-tenant violation, or dataset license restriction (`license_restricted`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource or matching emission factor not found (`no_emission_factors_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-key rate limit (60 req/min) or monthly SaaS API quota exceeded (`rate_limit_exceeded`, `quota_exceeded`).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/emissions/{id}": {
+      "get": {
+        "tags": [
+          "Core Emissions & Ledger"
+        ],
+        "operationId": "getEmissionRecordById",
+        "summary": "Retrieve a persisted emission record, audit trail & blockchain proof",
+        "description": "Fetches full GHG constituent gas breakdown, `sourceTrailJson` provenance, and SHA-256 `blockchainProof` for a persisted emission record.\n\n**Required API Key Scope:** `emissions:read`",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or mutually exclusive parameters (`invalid_input`, `batch_limit_exceeded`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, expired, or revoked `X-Api-Key`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `apikey_scope` (`missing_api_scope`), cross-tenant violation, or dataset license restriction (`license_restricted`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource or matching emission factor not found (`no_emission_factors_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-key rate limit (60 req/min) or monthly SaaS API quota exceeded (`rate_limit_exceeded`, `quota_exceeded`).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/mapping-agent/suggest": {
+      "post": {
+        "tags": [
+          "VALENQ Engine Mapping Agent v1"
+        ],
+        "operationId": "valenqSuggestFactors",
+        "summary": "Suggest ranked emission factors from unstructured ERP / invoice text (Mapping Agent v1)",
+        "description": "Uses ClimeqAI's VALENQ Engine sub-engine (hybrid semantic vector + domain LLM reranker) to suggest top candidate emission factors with PACT v2.2 `dqi`, `qualityLabel`, `top1Explanation`, and structured `notices[]`.\n\n**Required API Key Scope:** `factors:search or emissions:calculate`",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MappingSuggestRequest"
+              },
+              "example": {
+                "text": "Hot rolled structural steel plates S355JR",
+                "unit": "kg",
+                "region": "TR",
+                "regionFallback": true,
+                "excludeSource": [
+                  "Deprecated Archive"
+                ],
+                "accessType": "all",
+                "effort": "high",
+                "explainResults": true,
+                "limit": 5,
+                "dataVersion": "^2026.1"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Calculation or operation completed successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or mutually exclusive parameters (`invalid_input`, `batch_limit_exceeded`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, expired, or revoked `X-Api-Key`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `apikey_scope` (`missing_api_scope`), cross-tenant violation, or dataset license restriction (`license_restricted`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource or matching emission factor not found (`no_emission_factors_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-key rate limit (60 req/min) or monthly SaaS API quota exceeded (`rate_limit_exceeded`, `quota_exceeded`).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/mapping-agent/estimate": {
+      "post": {
+        "tags": [
+          "VALENQ Engine Mapping Agent v1"
+        ],
+        "operationId": "valenqEstimateEmission",
+        "summary": "Autonomously map unstructured text & calculate GHG emissions with CPI deflation (Mapping Agent v1)",
+        "description": "Maps raw invoice/BOM text to the optimal physical or monetary factor, applies compound currency-aligned CPI inflation adjustment (`applyInflationAdjustment`), and returns `co2eTotalKg`, PACT `dqi`, `uncertaintyRangeKg`, and `notices[]`.\n\n**Required API Key Scope:** `emissions:calculate (or emissions:write when persist=true)`",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MappingEstimateRequest"
+              },
+              "example": {
+                "text": "Enterprise cloud security & managed SOC consulting services",
+                "amount": 18500,
+                "unit": "EUR",
+                "region": "DE",
+                "regionFallback": true,
+                "applyInflationAdjustment": 2026,
+                "effort": "high",
+                "explainResults": true,
+                "dataVersion": "^2026.1"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Calculation or operation completed successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or mutually exclusive parameters (`invalid_input`, `batch_limit_exceeded`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, expired, or revoked `X-Api-Key`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `apikey_scope` (`missing_api_scope`), cross-tenant violation, or dataset license restriction (`license_restricted`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource or matching emission factor not found (`no_emission_factors_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-key rate limit (60 req/min) or monthly SaaS API quota exceeded (`rate_limit_exceeded`, `quota_exceeded`).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/mapping-agent/estimate/batch": {
+      "post": {
+        "tags": [
+          "VALENQ Engine Mapping Agent v1"
+        ],
+        "operationId": "valenqEstimateBatch",
+        "summary": "Batch AI-map & calculate up to 100 unstructured ERP / BOM lines",
+        "description": "Processes up to 100 raw purchase order or BOM lines in parallel via VALENQ Engine, optionally exporting an OpenLCA JSON-LD package.\n\n**Required API Key Scope:** `emissions:calculate`",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MappingBatchEstimateRequest"
+              },
+              "example": {
+                "dataVersion": "^2026.1",
+                "items": [
+                  {
+                    "lineId": "PO-101",
+                    "text": "Corrugated cardboard packaging boxes",
+                    "amount": 850,
+                    "unit": "kg",
+                    "region": "TR"
+                  },
+                  {
+                    "lineId": "PO-102",
+                    "text": "Management & legal advisory invoice",
+                    "amount": 12000,
+                    "unit": "EUR",
+                    "region": "DE"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Calculation or operation completed successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or mutually exclusive parameters (`invalid_input`, `batch_limit_exceeded`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, expired, or revoked `X-Api-Key`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `apikey_scope` (`missing_api_scope`), cross-tenant violation, or dataset license restriction (`license_restricted`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource or matching emission factor not found (`no_emission_factors_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-key rate limit (60 req/min) or monthly SaaS API quota exceeded (`rate_limit_exceeded`, `quota_exceeded`).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/classifications/estimate": {
+      "post": {
+        "tags": [
+          "VALENQ Engine Mapping Agent v1"
+        ],
+        "operationId": "estimateByClassificationCode",
+        "summary": "Calculate physical or spend-based emissions from UNSPSC, NAICS, ISIC, NACE, MCC, or HS codes",
+        "description": "Maps standard procurement, customs, or merchant category codes directly to physical or EEIO emission factors.\n\n**Required API Key Scope:** `emissions:calculate`",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClassificationEstimateRequest"
+              },
+              "example": {
+                "classificationType": "UNSPSC",
+                "classificationCode": "43211503",
+                "amount": 25000,
+                "unitOrCurrency": "EUR",
+                "regionCode": "DE",
+                "year": 2026
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Calculation or operation completed successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or mutually exclusive parameters (`invalid_input`, `batch_limit_exceeded`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, expired, or revoked `X-Api-Key`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `apikey_scope` (`missing_api_scope`), cross-tenant violation, or dataset license restriction (`license_restricted`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource or matching emission factor not found (`no_emission_factors_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-key rate limit (60 req/min) or monthly SaaS API quota exceeded (`rate_limit_exceeded`, `quota_exceeded`).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/energy/electricity": {
+      "post": {
+        "tags": [
+          "Energy Calculators"
+        ],
+        "operationId": "calculateElectricityEmissions",
+        "summary": "Calculate Scope 2 dual reporting (Location + AIB Residual Mix Market) & Scope 3.3 FERA",
+        "description": "Computes GHG Protocol Scope 2 Location-Based and Market-Based emissions (supporting GO, I-REC, YEK-G, PPA) alongside Scope 3 Category 3 upstream WTT and T&D losses.\n\n**Required API Key Scope:** `emissions:calculate`",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ElectricityEnergyRequest"
+              },
+              "example": {
+                "amount": 125000,
+                "unit": "kWh",
+                "countryOrGridZone": "TR",
+                "year": 2026,
+                "contractType": "YEK-G",
+                "greenElectricityKwh": 50000,
+                "includeWttAndTd": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Calculation or operation completed successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or mutually exclusive parameters (`invalid_input`, `batch_limit_exceeded`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, expired, or revoked `X-Api-Key`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `apikey_scope` (`missing_api_scope`), cross-tenant violation, or dataset license restriction (`license_restricted`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource or matching emission factor not found (`no_emission_factors_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-key rate limit (60 req/min) or monthly SaaS API quota exceeded (`rate_limit_exceeded`, `quota_exceeded`).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/energy/fuel": {
+      "post": {
+        "tags": [
+          "Energy Calculators"
+        ],
+        "operationId": "calculateFuelEmissions",
+        "summary": "Calculate Scope 1 direct combustion (TTW), biofuel blends & Scope 3.3 upstream WTT",
+        "description": "Supports fossil fuels, biodiesel (`B5`–`B100`), bioethanol (`E5`–`E100`), `HVO100`, `SAF`, and `hydrogen` mass/energy conversions with separate out-of-scope biogenic CO2 reporting.\n\n**Required API Key Scope:** `emissions:calculate`",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FuelEnergyRequest"
+              },
+              "example": {
+                "fuelType": "diesel_b7",
+                "amount": 2400,
+                "unit": "L",
+                "region": "TR",
+                "calculationMethod": "ar6"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Calculation or operation completed successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or mutually exclusive parameters (`invalid_input`, `batch_limit_exceeded`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, expired, or revoked `X-Api-Key`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `apikey_scope` (`missing_api_scope`), cross-tenant violation, or dataset license restriction (`license_restricted`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource or matching emission factor not found (`no_emission_factors_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-key rate limit (60 req/min) or monthly SaaS API quota exceeded (`rate_limit_exceeded`, `quota_exceeded`).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/energy/heat": {
+      "post": {
+        "tags": [
+          "Energy Calculators"
+        ],
+        "operationId": "calculateHeatSteamCooling",
+        "summary": "Calculate Scope 2 purchased district heating, steam, hot water & cooling + Scope 3.3 FERA",
+        "description": "Computes Scope 2 thermal energy emissions plus configurable distribution network thermal losses and upstream WTT.\n\n**Required API Key Scope:** `emissions:calculate`",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HeatEnergyRequest"
+              },
+              "example": {
+                "energyType": "steam",
+                "amount": 85,
+                "unit": "MWh",
+                "region": "DE",
+                "thermalLossPercent": 5.0,
+                "includeWttAndThermalLosses": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Calculation or operation completed successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or mutually exclusive parameters (`invalid_input`, `batch_limit_exceeded`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, expired, or revoked `X-Api-Key`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `apikey_scope` (`missing_api_scope`), cross-tenant violation, or dataset license restriction (`license_restricted`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource or matching emission factor not found (`no_emission_factors_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-key rate limit (60 req/min) or monthly SaaS API quota exceeded (`rate_limit_exceeded`, `quota_exceeded`).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/freight/intermodal": {
+      "post": {
+        "tags": [
+          "Logistics, Travel & Procurement"
+        ],
+        "operationId": "calculateIntermodalFreight",
+        "summary": "Calculate ISO 14083 / GLEC v3.2 multimodal freight & logistics hub emissions",
+        "description": "Computes WTW (TTW + WTT) emissions across Road, Sea, Air, and Rail legs plus transshipment terminal/warehouse hubs and reefer uplift.\n\n**Required API Key Scope:** `emissions:calculate`",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntermodalFreightRequest"
+              },
+              "example": {
+                "originCountry": "TR",
+                "originCity": "Istanbul",
+                "destinationCountry": "DE",
+                "destinationCity": "Munich",
+                "transportMode": "Auto",
+                "cargoWeightTons": 22.5,
+                "isRefrigerated": false,
+                "supplyChainStage": "Upstream"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Calculation or operation completed successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or mutually exclusive parameters (`invalid_input`, `batch_limit_exceeded`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, expired, or revoked `X-Api-Key`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `apikey_scope` (`missing_api_scope`), cross-tenant violation, or dataset license restriction (`license_restricted`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource or matching emission factor not found (`no_emission_factors_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-key rate limit (60 req/min) or monthly SaaS API quota exceeded (`rate_limit_exceeded`, `quota_exceeded`).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/procurement/spend": {
+      "post": {
+        "tags": [
+          "Logistics, Travel & Procurement"
+        ],
+        "operationId": "calculateProcurementSpend",
+        "summary": "Calculate Scope 3.1 spend-based emissions (EXIOBASE Basic Price + IMF WEO CPI)",
+        "description": "Strips tax/trade/transport purchaser margins to Basic Price and applies IMF WEO currency-aligned inflation adjustment.\n\n**Required API Key Scope:** `emissions:calculate`",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProcurementSpendRequest"
+              },
+              "example": {
+                "amount": 60000,
+                "currency": "EUR",
+                "category": "IT_SERVICES",
+                "spendYear": 2026,
+                "countryCode": "DE"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Calculation or operation completed successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or mutually exclusive parameters (`invalid_input`, `batch_limit_exceeded`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, expired, or revoked `X-Api-Key`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `apikey_scope` (`missing_api_scope`), cross-tenant violation, or dataset license restriction (`license_restricted`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource or matching emission factor not found (`no_emission_factors_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-key rate limit (60 req/min) or monthly SaaS API quota exceeded (`rate_limit_exceeded`, `quota_exceeded`).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/procurement/spend/batch": {
+      "post": {
+        "tags": [
+          "Logistics, Travel & Procurement"
+        ],
+        "operationId": "calculateProcurementSpendBatch",
+        "summary": "Batch calculate up to 100 Scope 3.1 procurement spend items (index-preserving)",
+        "description": "Processes up to 100 spend lines and returns index-aligned `results` and per-row `itemStatuses`.\n\n**Required API Key Scope:** `emissions:calculate`",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProcurementSpendBatchRequest"
+              },
+              "example": {
+                "items": [
+                  {
+                    "amount": 25000,
+                    "currency": "EUR",
+                    "category": "IT_SERVICES",
+                    "spendYear": 2026,
+                    "countryCode": "DE"
+                  },
+                  {
+                    "amount": 180000,
+                    "currency": "TRY",
+                    "category": "LOGISTICS",
+                    "spendYear": 2026,
+                    "countryCode": "TR"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Calculation or operation completed successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or mutually exclusive parameters (`invalid_input`, `batch_limit_exceeded`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, expired, or revoked `X-Api-Key`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `apikey_scope` (`missing_api_scope`), cross-tenant violation, or dataset license restriction (`license_restricted`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource or matching emission factor not found (`no_emission_factors_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-key rate limit (60 req/min) or monthly SaaS API quota exceeded (`rate_limit_exceeded`, `quota_exceeded`).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/travel/air": {
+      "post": {
+        "tags": [
+          "Logistics, Travel & Procurement"
+        ],
+        "operationId": "calculateAirTravel",
+        "summary": "Calculate Scope 3.6 business air travel (IATA Great-Circle + cabin class + separate RFI)",
+        "description": "Computes flight TTW + WTT emissions from IATA airport codes with cabin-class seating multipliers and ISO 14083 separate Radiative Forcing disclosure.\n\n**Required API Key Scope:** `emissions:calculate`",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AirTravelRequest"
+              },
+              "example": {
+                "origin": "IST",
+                "destination": "LHR",
+                "passengers": 2,
+                "cabinClass": "business",
+                "roundTrip": true,
+                "includeRadiativeForcing": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Calculation or operation completed successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or mutually exclusive parameters (`invalid_input`, `batch_limit_exceeded`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, expired, or revoked `X-Api-Key`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `apikey_scope` (`missing_api_scope`), cross-tenant violation, or dataset license restriction (`license_restricted`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource or matching emission factor not found (`no_emission_factors_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-key rate limit (60 req/min) or monthly SaaS API quota exceeded (`rate_limit_exceeded`, `quota_exceeded`).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/travel/ground": {
+      "post": {
+        "tags": [
+          "Logistics, Travel & Procurement"
+        ],
+        "operationId": "calculateGroundTravel",
+        "summary": "Calculate Scope 3.6 car, taxi, bus & electrified rail travel",
+        "description": "Computes passenger ground transport emissions supporting powertrain, vehicle segment, and rail electrification share.\n\n**Required API Key Scope:** `emissions:calculate`",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroundTravelRequest"
+              },
+              "example": {
+                "travelMode": "high_speed_rail",
+                "distanceKm": 520,
+                "passengers": 1,
+                "countryCode": "DE"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Calculation or operation completed successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or mutually exclusive parameters (`invalid_input`, `batch_limit_exceeded`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, expired, or revoked `X-Api-Key`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `apikey_scope` (`missing_api_scope`), cross-tenant violation, or dataset license restriction (`license_restricted`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource or matching emission factor not found (`no_emission_factors_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-key rate limit (60 req/min) or monthly SaaS API quota exceeded (`rate_limit_exceeded`, `quota_exceeded`).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/travel/hotel": {
+      "post": {
+        "tags": [
+          "Logistics, Travel & Procurement"
+        ],
+        "operationId": "calculateHotelStay",
+        "summary": "Calculate Scope 3.6 hotel accommodation (room-night or spend-based)",
+        "description": "Computes country/star-adjusted hotel room-night emissions or falls back to spend-based hospitality factors.\n\n**Required API Key Scope:** `emissions:calculate`",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HotelStayRequest"
+              },
+              "example": {
+                "countryCode": "DE",
+                "city": "Frankfurt",
+                "hotelNights": 3,
+                "rooms": 1,
+                "starRating": 4
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Calculation or operation completed successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or mutually exclusive parameters (`invalid_input`, `batch_limit_exceeded`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, expired, or revoked `X-Api-Key`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `apikey_scope` (`missing_api_scope`), cross-tenant violation, or dataset license restriction (`license_restricted`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource or matching emission factor not found (`no_emission_factors_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-key rate limit (60 req/min) or monthly SaaS API quota exceeded (`rate_limit_exceeded`, `quota_exceeded`).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/travel/commuting": {
+      "post": {
+        "tags": [
+          "Logistics, Travel & Procurement"
+        ],
+        "operationId": "calculateEmployeeCommuting",
+        "summary": "Calculate Scope 3.7 employee commuting & remote-work home energy",
+        "description": "Computes annual employee commuting TTW + WTT emissions alongside teleworking home electricity consumption.\n\n**Required API Key Scope:** `emissions:calculate`",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmployeeCommutingRequest"
+              },
+              "example": {
+                "employeesCount": 150,
+                "workingDaysPerYear": 160,
+                "oneWayCommuteDistanceKm": 16.0,
+                "travelMode": "car",
+                "fuelOrPowertrain": "hybrid",
+                "remoteWorkingDaysPerYear": 60,
+                "remoteWorkDailyElectricityKwh": 2.8,
+                "countryCode": "TR"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Calculation or operation completed successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or mutually exclusive parameters (`invalid_input`, `batch_limit_exceeded`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, expired, or revoked `X-Api-Key`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `apikey_scope` (`missing_api_scope`), cross-tenant violation, or dataset license restriction (`license_restricted`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource or matching emission factor not found (`no_emission_factors_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-key rate limit (60 req/min) or monthly SaaS API quota exceeded (`rate_limit_exceeded`, `quota_exceeded`).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/pcf/estimate": {
+      "post": {
+        "tags": [
+          "Product Carbon Footprint (PCF)"
+        ],
+        "operationId": "calculateProductCarbonFootprint",
+        "summary": "Calculate ISO 14067 / WBCSD PACT Product Carbon Footprint from Bill of Materials (BOM)",
+        "description": "Computes Cradle-to-Gate or Cradle-to-Grave PCF including scrap rates, ISO 14067 Annex D recycled content allocation, manufacturing energy, transport legs, and facility overhead.\n\n**Required API Key Scope:** `emissions:calculate`",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PcfEstimateRequest"
+              },
+              "example": {
+                "productName": "Industrial Circulation Pump CP-400",
+                "boundaryType": "CradleToGate",
+                "referenceFlowAmount": 1,
+                "referenceFlowUnit": "unit",
+                "primaryRegionOfUse": "EU",
+                "components": [
+                  {
+                    "materialName": "Cast Iron EN-GJL-250",
+                    "weightKg": 18.5,
+                    "region": "TR",
+                    "recycledContentPercent": 35,
+                    "scrapRatePercent": 6
+                  },
+                  {
+                    "materialName": "Copper Winding Wire",
+                    "weightKg": 3.2,
+                    "region": "DE",
+                    "recycledContentPercent": 20,
+                    "scrapRatePercent": 3
+                  }
+                ],
+                "manufacturing": {
+                  "electricityKwh": 42.0,
+                  "gridZone": "TR"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Calculation or operation completed successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or mutually exclusive parameters (`invalid_input`, `batch_limit_exceeded`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, expired, or revoked `X-Api-Key`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `apikey_scope` (`missing_api_scope`), cross-tenant violation, or dataset license restriction (`license_restricted`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource or matching emission factor not found (`no_emission_factors_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-key rate limit (60 req/min) or monthly SaaS API quota exceeded (`rate_limit_exceeded`, `quota_exceeded`).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/pcf/screen": {
+      "post": {
+        "tags": [
+          "Product Carbon Footprint (PCF)"
+        ],
+        "operationId": "screenProductCarbonFootprintAi",
+        "summary": "AI BOM-less Product Carbon Footprint screening from product name or HS/UNSPSC code",
+        "description": "Estimates mass composition and Cradle-to-Gate carbon footprint for supplier products when a detailed BOM is unavailable.\n\n**Required API Key Scope:** `emissions:calculate`",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PcfScreenRequest"
+              },
+              "example": {
+                "productName": "14-inch Enterprise Aluminum Laptop",
+                "productCategory": "electronics",
+                "hsOrUnspscCode": "847130",
+                "totalWeightKg": 1.45,
+                "manufacturingRegion": "TW",
+                "destinationRegion": "DE",
+                "transportMode": "Air"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Calculation or operation completed successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or mutually exclusive parameters (`invalid_input`, `batch_limit_exceeded`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, expired, or revoked `X-Api-Key`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `apikey_scope` (`missing_api_scope`), cross-tenant violation, or dataset license restriction (`license_restricted`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource or matching emission factor not found (`no_emission_factors_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-key rate limit (60 req/min) or monthly SaaS API quota exceeded (`rate_limit_exceeded`, `quota_exceeded`).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/cbam/estimate": {
+      "post": {
+        "tags": [
+          "Enterprise Modules (CBAM, Cloud & IoT)"
+        ],
+        "operationId": "estimateEuCbamLiability",
+        "summary": "Calculate EU CBAM (Regulation 2023/956) embedded emissions & net EUR certificate liability",
+        "description": "Computes direct, indirect, and precursor embedded emissions by CN code, applies 2026–2034 EU ETS free allocation phase-out benchmarks, deducts origin carbon price paid, and returns net payable CBAM certificate cost in EUR.\n\n**Required API Key Scope:** `emissions:calculate`",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CbamEstimateRequest"
+              },
+              "example": {
+                "cnCode": "7208",
+                "productDescription": "Hot-rolled flat steel coils",
+                "netMassTons": 250.0,
+                "originCountry": "TR",
+                "directEmissionsTco2ePerTon": 1.62,
+                "electricityConsumptionMwhPerTon": 0.45,
+                "carbonPricePaidInOriginEurPerTon": 0,
+                "euEtsCarbonPriceEurPerTon": 75.0,
+                "reportingYear": 2026
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Calculation or operation completed successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or mutually exclusive parameters (`invalid_input`, `batch_limit_exceeded`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, expired, or revoked `X-Api-Key`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `apikey_scope` (`missing_api_scope`), cross-tenant violation, or dataset license restriction (`license_restricted`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource or matching emission factor not found (`no_emission_factors_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-key rate limit (60 req/min) or monthly SaaS API quota exceeded (`rate_limit_exceeded`, `quota_exceeded`).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/cloud/calculate": {
+      "post": {
+        "tags": [
+          "Enterprise Modules (CBAM, Cloud & IoT)"
+        ],
+        "operationId": "calculateCloudCarbonFootprint",
+        "summary": "Calculate AWS, Azure & GCP cloud workload operational & embodied hardware emissions",
+        "description": "Computes PUE-adjusted compute, memory, storage, and network operational emissions plus Scope 3 server hardware embodied carbon without exposing raw grid telemetry.\n\n**Required API Key Scope:** `emissions:calculate`",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloudFootprintRequest"
+              },
+              "example": {
+                "provider": "aws",
+                "region": "eu-central-1",
+                "vcpuHours": 7200,
+                "memoryGbHours": 28800,
+                "storageGbHours": 360000,
+                "storageType": "ssd",
+                "networkEgressGb": 500,
+                "includeEmbodiedEmissions": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Calculation or operation completed successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or mutually exclusive parameters (`invalid_input`, `batch_limit_exceeded`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, expired, or revoked `X-Api-Key`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `apikey_scope` (`missing_api_scope`), cross-tenant violation, or dataset license restriction (`license_restricted`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource or matching emission factor not found (`no_emission_factors_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-key rate limit (60 req/min) or monthly SaaS API quota exceeded (`rate_limit_exceeded`, `quota_exceeded`).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/telemetry/push": {
+      "post": {
+        "tags": [
+          "Enterprise Modules (CBAM, Cloud & IoT)"
+        ],
+        "operationId": "pushIoTTelemetry",
+        "summary": "Ingest smart-meter / SCADA / IoT consumption reading and convert to GHG record",
+        "description": "Normalizes physical meter readings (`kWh`, `MWh`, `m3`, `kg`), converts to audited GHG records, and triggers anomaly alerts when exceeding threshold.\n\n**Required API Key Scope:** `emissions:write`",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelemetryPushPayload"
+              },
+              "example": {
+                "deviceId": "meter-ankara-plant-01",
+                "sourceType": "Electricity",
+                "scope": 2,
+                "value": 4250.5,
+                "unit": "kWh",
+                "region": "TR"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Calculation or operation completed successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or mutually exclusive parameters (`invalid_input`, `batch_limit_exceeded`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, expired, or revoked `X-Api-Key`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `apikey_scope` (`missing_api_scope`), cross-tenant violation, or dataset license restriction (`license_restricted`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource or matching emission factor not found (`no_emission_factors_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-key rate limit (60 req/min) or monthly SaaS API quota exceeded (`rate_limit_exceeded`, `quota_exceeded`).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/telemetry/status/{deviceId}": {
+      "get": {
+        "tags": [
+          "Enterprise Modules (CBAM, Cloud & IoT)"
+        ],
+        "operationId": "getTelemetryDeviceStatus",
+        "summary": "Get latest ingestion status & cumulative emissions for an IoT meter/device",
+        "description": "Returns connection health and last recorded reading for `deviceId`.\n\n**Required API Key Scope:** `emissions:read`",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or mutually exclusive parameters (`invalid_input`, `batch_limit_exceeded`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, expired, or revoked `X-Api-Key`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `apikey_scope` (`missing_api_scope`), cross-tenant violation, or dataset license restriction (`license_restricted`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource or matching emission factor not found (`no_emission_factors_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-key rate limit (60 req/min) or monthly SaaS API quota exceeded (`rate_limit_exceeded`, `quota_exceeded`).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/telemetry/details/{emissionRecordId}": {
+      "get": {
+        "tags": [
+          "Enterprise Modules (CBAM, Cloud & IoT)"
+        ],
+        "operationId": "getTelemetryRecordDetails",
+        "summary": "List raw telemetry sensor readings linked to an emission record",
+        "description": "Returns up to 500 granular sensor readings aggregated into `emissionRecordId`.\n\n**Required API Key Scope:** `emissions:read`",
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "emissionRecordId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object"
+                    },
+                    "message": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or mutually exclusive parameters (`invalid_input`, `batch_limit_exceeded`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, expired, or revoked `X-Api-Key`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing `apikey_scope` (`missing_api_scope`), cross-tenant violation, or dataset license restriction (`license_restricted`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Requested resource or matching emission factor not found (`no_emission_factors_found`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-key rate limit (60 req/min) or monthly SaaS API quota exceeded (`rate_limit_exceeded`, `quota_exceeded`).",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "example": 60
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/dpp/01/{gtin}/21/{serial}": {
+      "get": {
+        "tags": [
+          "Digital Product Passport (GS1 & W3C Public)"
+        ],
+        "operationId": "resolveGs1DigitalLinkPassport",
+        "summary": "Resolve EU ESPR Digital Product Passport via GS1 Digital Link (`01/{gtin}/21/{serial}`)",
+        "description": "Publicly resolves a signed W3C Verifiable Credential & ISO 14067 PCF summary for a serialized product without requiring an API key.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "gtin",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "08690000000017"
+          },
+          {
+            "name": "serial",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "SN-2026-00042"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Public GS1 Digital Product Passport payload.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/dpp/resolve/{uid}": {
+      "get": {
+        "tags": [
+          "Digital Product Passport (GS1 & W3C Public)"
+        ],
+        "operationId": "resolveDigitalProductPassportByUid",
+        "summary": "Resolve Digital Product Passport by unique passport identifier",
+        "description": "Publicly resolves a Digital Product Passport record and ES256 JWS credential proof by UID.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "uid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resolved DPP document.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/dpp/did/{orgId}/did.json": {
+      "get": {
+        "tags": [
+          "Digital Product Passport (GS1 & W3C Public)"
+        ],
+        "operationId": "resolveOrganizationDidDocument",
+        "summary": "Retrieve W3C `did:web` public key document (`did.json`) for DPP signature verification",
+        "description": "Returns the NIST P-256 (`ES256`) public key JWK in standard W3C DID Document format.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "orgId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "W3C DID Document JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/dpp/verify-wallet-credential": {
+      "post": {
+        "tags": [
+          "Digital Product Passport (GS1 & W3C Public)"
+        ],
+        "operationId": "verifyDppWalletCredential",
+        "summary": "Cryptographically verify a W3C Verifiable Credential / ES256 JWS proof",
+        "description": "Verifies signature integrity and issuer DID authenticity of a Digital Product Passport credential.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "jws"
+                ],
+                "properties": {
+                  "jws": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Verification result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Api-Key",
+        "description": "Organization-scoped M2M API key (`sust_<48_hex>`). Scopes: `factors:search`, `emissions:calculate`, `emissions:write`, `emissions:read`, `private-factors:read`, `private-factors:write`, `private-factors:delete`."
+      }
+    },
+    "schemas": {
+      "ApiErrorResponse": {
+        "type": "object",
+        "required": [
+          "success"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": false
+          },
+          "errorCode": {
+            "type": "string",
+            "examples": [
+              "invalid_input",
+              "no_emission_factors_found",
+              "missing_api_scope",
+              "rate_limit_exceeded",
+              "quota_exceeded",
+              "license_restricted",
+              "batch_limit_exceeded"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "errors": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ConstituentGasesDto": {
+        "type": "object",
+        "properties": {
+          "co2Kg": {
+            "type": "number"
+          },
+          "ch4Kg": {
+            "type": "number"
+          },
+          "n2oKg": {
+            "type": "number"
+          },
+          "hfcsKgCo2e": {
+            "type": "number"
+          },
+          "pfcsKgCo2e": {
+            "type": "number"
+          },
+          "sf6KgCo2e": {
+            "type": "number"
+          },
+          "nf3KgCo2e": {
+            "type": "number"
+          }
+        }
+      },
+      "PactDqiDto": {
+        "type": "object",
+        "description": "WBCSD PACT v2.2 3-dimensional Data Quality Indicator (1.0 = highest primary quality, 5.0 = lowest proxy quality).",
+        "properties": {
+          "technology": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "geography": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "time": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "overall": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5
+          }
+        }
+      },
+      "MappingNoticeDto": {
+        "type": "object",
+        "required": [
+          "severity",
+          "code",
+          "message"
+        ],
+        "properties": {
+          "severity": {
+            "type": "string",
+            "enum": [
+              "info",
+              "warning"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "inflation_applied",
+              "large_inflation_adjustment",
+              "no_inflation_adjustment",
+              "emission_factor_region_fallback"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "CalculateEmissionRequest": {
+        "type": "object",
+        "required": [
+          "amount",
+          "unit"
+        ],
+        "properties": {
+          "emissionFactorId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Deterministic catalog or private factor ID."
+          },
+          "activityCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Canonical activity selector code."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Free-text activity description for custom rules or VALENQ Engine."
+          },
+          "category": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scope": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3
+            ],
+            "default": 3
+          },
+          "amount": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "unit": {
+            "type": "string",
+            "examples": [
+              "kg",
+              "t",
+              "kWh",
+              "MWh",
+              "L",
+              "tkm",
+              "EUR",
+              "USD"
+            ]
+          },
+          "region": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "examples": [
+              "TR",
+              "DE",
+              "EU",
+              "US",
+              "Global"
+            ]
+          },
+          "regionFallback": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "default": true
+          },
+          "year": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "examples": [
+              2025,
+              2026
+            ]
+          },
+          "yearFallback": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "default": true
+          },
+          "dataVersion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "examples": [
+              "^2026.1",
+              "2026.1",
+              "latest"
+            ]
+          },
+          "calculationMethod": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "ar6",
+              "ar5",
+              "ar4",
+              null
+            ],
+            "default": "ar6"
+          },
+          "persist": {
+            "type": "boolean",
+            "default": false
+          },
+          "async": {
+            "type": "boolean",
+            "default": false
+          },
+          "anchorToBlockchain": {
+            "type": "boolean",
+            "default": false
+          },
+          "externalReferenceId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "CalculateEmissionBatchRequest": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/CalculateEmissionRequest"
+            }
+          }
+        }
+      },
+      "MappingSuggestRequest": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "examples": [
+              "Hot rolled structural steel S355 plates"
+            ]
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "examples": [
+              "kg",
+              "t",
+              "kWh",
+              "EUR"
+            ]
+          },
+          "unitType": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "examples": [
+              "Weight",
+              "Energy",
+              "Money",
+              "Distance",
+              "Volume"
+            ]
+          },
+          "region": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "examples": [
+              "TR",
+              "DE",
+              "US",
+              "Global"
+            ]
+          },
+          "regionFallback": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "default": true
+          },
+          "originRegion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "useRegion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "year": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Mutually exclusive with `excludeSource`."
+          },
+          "excludeSource": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Sources to exclude. Mutually exclusive with `source`."
+          },
+          "accessType": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "public",
+              "private",
+              "all",
+              null
+            ],
+            "default": "all"
+          },
+          "requiredCategory": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sourceLcaActivity": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scope": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "enum": [
+              1,
+              2,
+              3,
+              null
+            ]
+          },
+          "classificationCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "classificationSystem": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "examples": [
+              "UNSPSC",
+              "NAICS",
+              "NACE",
+              "ISIC",
+              "MCC",
+              "HS_CODE"
+            ]
+          },
+          "effort": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "fast",
+              "low",
+              "thorough",
+              "high",
+              null
+            ],
+            "default": "fast"
+          },
+          "explainResults": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "default": 5
+          },
+          "dataVersion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "examples": [
+              "^2026.1"
+            ]
+          },
+          "manualFactorId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "MappingEstimateRequest": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/MappingSuggestRequest"
+          },
+          {
+            "type": "object",
+            "required": [
+              "text",
+              "amount",
+              "unit"
+            ],
+            "properties": {
+              "amount": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "unit": {
+                "type": "string"
+              },
+              "applyInflationAdjustment": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1990,
+                "maximum": 2100,
+                "description": "Explicit spend year for currency-aligned compound CPI deflation on monetary inputs."
+              },
+              "persist": {
+                "type": "boolean",
+                "default": false
+              },
+              "externalReferenceId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "MappingBatchEstimateRequest": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "required": [
+                "text",
+                "amount",
+                "unit"
+              ],
+              "properties": {
+                "lineId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "text": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "region": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "year": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "category": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "dataVersion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "includeOpenLcaPackage": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "ClassificationEstimateRequest": {
+        "type": "object",
+        "required": [
+          "classificationType",
+          "classificationCode",
+          "amount",
+          "unitOrCurrency"
+        ],
+        "properties": {
+          "classificationType": {
+            "type": "string",
+            "enum": [
+              "UNSPSC",
+              "NAICS",
+              "ISIC",
+              "NACE",
+              "MCC",
+              "HS_CODE"
+            ]
+          },
+          "classificationCode": {
+            "type": "string",
+            "examples": [
+              "43211503",
+              "541511",
+              "7208"
+            ]
+          },
+          "amount": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "unitOrCurrency": {
+            "type": "string",
+            "examples": [
+              "EUR",
+              "USD",
+              "kg",
+              "t"
+            ]
+          },
+          "regionCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "examples": [
+              "DE",
+              "TR",
+              "US"
+            ]
+          },
+          "year": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "examples": [
+              2026
+            ]
+          },
+          "calculationMethod": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": "ar6"
+          },
+          "persist": {
+            "type": "boolean",
+            "default": false
+          },
+          "externalReferenceId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "PrivateFactorCreateRequest": {
+        "type": "object",
+        "required": [
+          "name",
+          "activityId",
+          "unit",
+          "co2eTotal"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "examples": [
+              "Supplier Low-Clinker Cement CEM II/B-M"
+            ]
+          },
+          "activityId": {
+            "type": "string",
+            "examples": [
+              "supplier_cement_cem2_bm"
+            ]
+          },
+          "category": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "examples": [
+              "Building Materials"
+            ]
+          },
+          "region": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "examples": [
+              "TR"
+            ]
+          },
+          "year": {
+            "type": "integer",
+            "examples": [
+              2025
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "examples": [
+              "kg"
+            ]
+          },
+          "co2eTotal": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "examples": [
+              0.512
+            ]
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "examples": [
+              "Verified Supplier EPD"
+            ]
+          },
+          "sourceLink": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "sourceLcaActivity": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "examples": [
+              "cradle_to_gate"
+            ]
+          },
+          "uncertainty": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "examples": [
+              7.5
+            ]
+          }
+        }
+      },
+      "ElectricityEnergyRequest": {
+        "type": "object",
+        "required": [
+          "amount",
+          "countryOrGridZone"
+        ],
+        "properties": {
+          "amount": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "examples": [
+              25000
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "default": "kWh",
+            "examples": [
+              "kWh",
+              "MWh",
+              "GWh",
+              "GJ"
+            ]
+          },
+          "countryOrGridZone": {
+            "type": "string",
+            "examples": [
+              "TR",
+              "DE",
+              "FR",
+              "GB",
+              "US-CAL-CISO"
+            ]
+          },
+          "year": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "examples": [
+              2026
+            ]
+          },
+          "contractType": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "GO",
+              "IREC",
+              "YEK-G",
+              "PPA_GREEN",
+              "SELF_SOLAR",
+              "GRID_RESIDUAL",
+              null
+            ]
+          },
+          "greenElectricityKwh": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "examples": [
+              10000
+            ]
+          },
+          "certificateId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "examples": [
+              "YEKG-2026-TR-009812"
+            ]
+          },
+          "includeWttAndTd": {
+            "type": "boolean",
+            "default": true
+          },
+          "calculationMethod": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": "ar6"
+          },
+          "persist": {
+            "type": "boolean",
+            "default": false
+          },
+          "externalReferenceId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "FuelEnergyRequest": {
+        "type": "object",
+        "required": [
+          "fuelType",
+          "amount"
+        ],
+        "properties": {
+          "fuelType": {
+            "type": "string",
+            "examples": [
+              "diesel",
+              "diesel_b7",
+              "hvo100",
+              "natural_gas",
+              "petrol_e10",
+              "saf",
+              "hydrogen"
+            ]
+          },
+          "amount": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "examples": [
+              1500
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "default": "L",
+            "examples": [
+              "L",
+              "m3",
+              "kg",
+              "t",
+              "kWh",
+              "GJ"
+            ]
+          },
+          "region": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "examples": [
+              "TR",
+              "EU",
+              "GB"
+            ]
+          },
+          "calculationMethod": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": "ar6"
+          },
+          "persist": {
+            "type": "boolean",
+            "default": false
+          },
+          "externalReferenceId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "HeatEnergyRequest": {
+        "type": "object",
+        "required": [
+          "amount"
+        ],
+        "properties": {
+          "energyType": {
+            "type": "string",
+            "enum": [
+              "district_heating",
+              "steam",
+              "hot_water",
+              "chilled_water",
+              "cooling"
+            ],
+            "default": "district_heating"
+          },
+          "amount": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "examples": [
+              120
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "default": "MWh",
+            "examples": [
+              "kWh",
+              "MWh",
+              "GJ",
+              "MMBTU",
+              "therm"
+            ]
+          },
+          "region": {
+            "type": "string",
+            "default": "Global",
+            "examples": [
+              "DE",
+              "TR",
+              "EU"
+            ]
+          },
+          "year": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "examples": [
+              2026
+            ]
+          },
+          "thermalLossPercent": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 50,
+            "examples": [
+              5.0
+            ]
+          },
+          "includeWttAndThermalLosses": {
+            "type": "boolean",
+            "default": true
+          },
+          "calculationMethod": {
+            "type": "string",
+            "default": "ar6"
+          },
+          "persist": {
+            "type": "boolean",
+            "default": false
+          },
+          "externalReferenceId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "IntermodalFreightRequest": {
+        "type": "object",
+        "properties": {
+          "originCountry": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "examples": [
+              "TR"
+            ]
+          },
+          "originCity": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "examples": [
+              "Istanbul"
+            ]
+          },
+          "destinationCountry": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "examples": [
+              "DE"
+            ]
+          },
+          "destinationCity": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "examples": [
+              "Hamburg"
+            ]
+          },
+          "transportMode": {
+            "type": "string",
+            "enum": [
+              "Auto",
+              "Road",
+              "Sea",
+              "Air",
+              "Rail"
+            ],
+            "default": "Auto"
+          },
+          "cargoWeightTons": {
+            "type": "number",
+            "examples": [
+              24.0
+            ]
+          },
+          "weightKg": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "isRefrigerated": {
+            "type": "boolean",
+            "default": false
+          },
+          "supplyChainStage": {
+            "type": "string",
+            "enum": [
+              "Upstream",
+              "Downstream"
+            ],
+            "default": "Upstream"
+          },
+          "legs": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "Road",
+                    "Sea",
+                    "Air",
+                    "Rail"
+                  ]
+                },
+                "distanceKm": {
+                  "type": "number"
+                },
+                "vehicleOrVesselType": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "isRefrigerated": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "hubs": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "hubType": {
+                  "type": "string",
+                  "examples": [
+                    "ContainerTerminal",
+                    "Warehouse"
+                  ]
+                },
+                "countryCode": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "isTemperatureControlled": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "calculationMethod": {
+            "type": "string",
+            "default": "ar6"
+          },
+          "persist": {
+            "type": "boolean",
+            "default": false
+          },
+          "externalReferenceId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "vendorName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ProcurementSpendRequest": {
+        "type": "object",
+        "required": [
+          "amount",
+          "currency",
+          "category"
+        ],
+        "properties": {
+          "amount": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "examples": [
+              45000
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "examples": [
+              "EUR",
+              "USD",
+              "GBP",
+              "TRY"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "examples": [
+              "IT_SERVICES",
+              "Enterprise SaaS and cloud hosting"
+            ]
+          },
+          "spendYear": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "examples": [
+              2026
+            ]
+          },
+          "countryCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "examples": [
+              "DE",
+              "TR",
+              "US"
+            ]
+          },
+          "calculationMethod": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": "ar6"
+          },
+          "persist": {
+            "type": "boolean",
+            "default": false
+          },
+          "vendorName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "externalReferenceId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ProcurementSpendBatchRequest": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/ProcurementSpendRequest"
+            }
+          }
+        }
+      },
+      "AirTravelRequest": {
+        "type": "object",
+        "required": [
+          "origin",
+          "destination"
+        ],
+        "properties": {
+          "origin": {
+            "type": "string",
+            "examples": [
+              "IST"
+            ]
+          },
+          "destination": {
+            "type": "string",
+            "examples": [
+              "FRA"
+            ]
+          },
+          "distanceKm": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "passengers": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "cabinClass": {
+            "type": "string",
+            "enum": [
+              "economy",
+              "premium_economy",
+              "business",
+              "first"
+            ],
+            "default": "economy"
+          },
+          "includeRadiativeForcing": {
+            "type": "boolean",
+            "default": false
+          },
+          "roundTrip": {
+            "type": "boolean",
+            "default": true
+          },
+          "calculationMethod": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": "ar6"
+          },
+          "persist": {
+            "type": "boolean",
+            "default": false
+          },
+          "externalReferenceId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "GroundTravelRequest": {
+        "type": "object",
+        "required": [
+          "travelMode",
+          "distanceKm"
+        ],
+        "properties": {
+          "travelMode": {
+            "type": "string",
+            "enum": [
+              "car",
+              "taxi",
+              "rail",
+              "high_speed_rail",
+              "metro",
+              "bus"
+            ]
+          },
+          "fuelOrPowertrain": {
+            "type": "string",
+            "enum": [
+              "petrol",
+              "diesel",
+              "hybrid",
+              "plug_in_hybrid",
+              "electric",
+              "average"
+            ],
+            "default": "average"
+          },
+          "vehicleSize": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "small",
+              "medium",
+              "large",
+              "average",
+              null
+            ]
+          },
+          "railElectrificationSharePercent": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100
+          },
+          "distanceKm": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "examples": [
+              450
+            ]
+          },
+          "passengers": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "countryCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "examples": [
+              "DE",
+              "TR"
+            ]
+          },
+          "calculationMethod": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": "ar6"
+          },
+          "persist": {
+            "type": "boolean",
+            "default": false
+          },
+          "externalReferenceId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "HotelStayRequest": {
+        "type": "object",
+        "required": [
+          "countryCode"
+        ],
+        "properties": {
+          "countryCode": {
+            "type": "string",
+            "examples": [
+              "DE",
+              "GB",
+              "TR"
+            ]
+          },
+          "city": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "examples": [
+              "Berlin"
+            ]
+          },
+          "hotelNights": {
+            "type": "integer",
+            "minimum": 0,
+            "examples": [
+              3
+            ]
+          },
+          "rooms": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "starRating": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "enum": [
+              3,
+              4,
+              5,
+              null
+            ]
+          },
+          "spendAmount": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "spendCurrency": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "spendYear": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "calculationMethod": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": "ar6"
+          },
+          "persist": {
+            "type": "boolean",
+            "default": false
+          },
+          "externalReferenceId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "EmployeeCommutingRequest": {
+        "type": "object",
+        "required": [
+          "employeesCount",
+          "oneWayCommuteDistanceKm"
+        ],
+        "properties": {
+          "employeesCount": {
+            "type": "integer",
+            "minimum": 1,
+            "examples": [
+              120
+            ]
+          },
+          "workingDaysPerYear": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 366,
+            "default": 220
+          },
+          "oneWayCommuteDistanceKm": {
+            "type": "number",
+            "minimum": 0,
+            "examples": [
+              18.5
+            ]
+          },
+          "travelMode": {
+            "type": "string",
+            "enum": [
+              "car",
+              "rail",
+              "metro",
+              "bus",
+              "motorcycle",
+              "bicycle",
+              "walking"
+            ],
+            "default": "car"
+          },
+          "vehicleSize": {
+            "type": "string",
+            "enum": [
+              "small",
+              "medium",
+              "large",
+              "average"
+            ],
+            "default": "average"
+          },
+          "fuelOrPowertrain": {
+            "type": "string",
+            "enum": [
+              "petrol",
+              "diesel",
+              "hybrid",
+              "plug_in_hybrid",
+              "electric",
+              "average"
+            ],
+            "default": "average"
+          },
+          "remoteWorkingDaysPerYear": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 366,
+            "default": 0
+          },
+          "remoteWorkDailyElectricityKwh": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0
+          },
+          "countryCode": {
+            "type": "string",
+            "default": "TR"
+          },
+          "calculationMethod": {
+            "type": "string",
+            "default": "AR6-GWP100"
+          },
+          "persist": {
+            "type": "boolean",
+            "default": false
+          },
+          "externalReferenceId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "PcfEstimateRequest": {
+        "type": "object",
+        "required": [
+          "productName",
+          "components"
+        ],
+        "properties": {
+          "productName": {
+            "type": "string",
+            "examples": [
+              "Industrial Circulation Pump CP-400"
+            ]
+          },
+          "boundaryType": {
+            "type": "string",
+            "enum": [
+              "CradleToGate",
+              "CradleToGrave"
+            ],
+            "default": "CradleToGate"
+          },
+          "referenceFlowAmount": {
+            "type": "number",
+            "default": 1.0
+          },
+          "referenceFlowUnit": {
+            "type": "string",
+            "default": "unit"
+          },
+          "primaryRegionOfUse": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "examples": [
+              "EU",
+              "DE",
+              "TR"
+            ]
+          },
+          "expectedLifetimeYears": {
+            "type": "number",
+            "default": 10.0
+          },
+          "components": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "materialName",
+                "weightKg"
+              ],
+              "properties": {
+                "materialName": {
+                  "type": "string",
+                  "examples": [
+                    "Cast Iron EN-GJL-250",
+                    "Copper Winding Wire"
+                  ]
+                },
+                "weightKg": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "region": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "examples": [
+                    "TR",
+                    "DE"
+                  ]
+                },
+                "emissionFactorId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "recycledContentPercent": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100,
+                  "default": 0
+                },
+                "scrapRatePercent": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 99,
+                  "default": 0
+                }
+              }
+            }
+          },
+          "manufacturing": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "electricityKwh": {
+                "type": "number",
+                "default": 0
+              },
+              "gridZone": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "examples": [
+                  "TR"
+                ]
+              },
+              "fuelKg": {
+                "type": "number",
+                "default": 0
+              }
+            }
+          },
+          "persistProductImpact": {
+            "type": "boolean",
+            "default": false
+          },
+          "calculationMethod": {
+            "type": "string",
+            "default": "ar6"
+          }
+        }
+      },
+      "PcfScreenRequest": {
+        "type": "object",
+        "required": [
+          "productName"
+        ],
+        "properties": {
+          "productName": {
+            "type": "string",
+            "examples": [
+              "14-inch Enterprise Aluminum Laptop"
+            ]
+          },
+          "productCategory": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "examples": [
+              "electronics"
+            ]
+          },
+          "hsOrUnspscCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "examples": [
+              "847130"
+            ]
+          },
+          "totalWeightKg": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "examples": [
+              1.45
+            ]
+          },
+          "manufacturingRegion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "examples": [
+              "CN",
+              "TW",
+              "TR"
+            ]
+          },
+          "destinationRegion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "examples": [
+              "DE"
+            ]
+          },
+          "transportMode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "Road",
+              "Sea",
+              "Air",
+              "Rail",
+              null
+            ]
+          },
+          "calculationMethod": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": "ar6"
+          }
+        }
+      },
+      "CbamEstimateRequest": {
+        "type": "object",
+        "required": [
+          "cnCode",
+          "originCountry"
+        ],
+        "properties": {
+          "cnCode": {
+            "type": "string",
+            "examples": [
+              "7208",
+              "7601",
+              "2523",
+              "3102",
+              "2804"
+            ]
+          },
+          "productDescription": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "examples": [
+              "Hot-rolled flat steel coils"
+            ]
+          },
+          "netMassTons": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "default": 1.0,
+            "examples": [
+              250.0
+            ]
+          },
+          "originCountry": {
+            "type": "string",
+            "examples": [
+              "TR",
+              "IN",
+              "CN",
+              "UA"
+            ]
+          },
+          "directEmissionsTco2ePerTon": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "examples": [
+              1.62
+            ]
+          },
+          "electricityConsumptionMwhPerTon": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "examples": [
+              0.45
+            ]
+          },
+          "electricityFactorTco2ePerMwh": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "precursorEmissionsTco2e": {
+            "type": "number",
+            "default": 0
+          },
+          "carbonPricePaidInOriginEurPerTon": {
+            "type": "number",
+            "default": 0
+          },
+          "euEtsCarbonPriceEurPerTon": {
+            "type": "number",
+            "default": 75.0
+          },
+          "reportingYear": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "examples": [
+              2026
+            ]
+          },
+          "calculationMethod": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": "ar6"
+          }
+        }
+      },
+      "CloudFootprintRequest": {
+        "type": "object",
+        "required": [
+          "provider",
+          "region"
+        ],
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "aws",
+              "azure",
+              "gcp"
+            ]
+          },
+          "region": {
+            "type": "string",
+            "examples": [
+              "eu-central-1",
+              "westeurope",
+              "europe-west1"
+            ]
+          },
+          "vcpuHours": {
+            "type": "number",
+            "default": 0,
+            "examples": [
+              7200
+            ]
+          },
+          "memoryGbHours": {
+            "type": "number",
+            "default": 0,
+            "examples": [
+              28800
+            ]
+          },
+          "storageGbHours": {
+            "type": "number",
+            "default": 0,
+            "examples": [
+              360000
+            ]
+          },
+          "storageType": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "ssd",
+              "hdd",
+              null
+            ],
+            "default": "ssd"
+          },
+          "networkEgressGb": {
+            "type": "number",
+            "default": 0,
+            "examples": [
+              500
+            ]
+          },
+          "includeEmbodiedEmissions": {
+            "type": "boolean",
+            "default": true
+          },
+          "calculationMethod": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": "ar6"
+          },
+          "persist": {
+            "type": "boolean",
+            "default": false
+          },
+          "externalReferenceId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "TelemetryPushPayload": {
+        "type": "object",
+        "required": [
+          "deviceId",
+          "sourceType",
+          "value"
+        ],
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "maxLength": 128,
+            "examples": [
+              "meter-ankara-plant-01"
+            ]
+          },
+          "sourceType": {
+            "type": "string",
+            "maxLength": 128,
+            "examples": [
+              "Electricity",
+              "NaturalGas",
+              "Steam"
+            ]
+          },
+          "scope": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3
+            ],
+            "default": 2
+          },
+          "value": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000,
+            "examples": [
+              4250.5
+            ]
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "examples": [
+              "kWh",
+              "MWh",
+              "m3",
+              "kg"
+            ]
+          },
+          "region": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "examples": [
+              "TR"
+            ]
+          },
+          "timestamp": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  }
+}
