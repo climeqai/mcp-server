@@ -9,7 +9,7 @@
 Official zero-dependency **Model Context Protocol (MCP)** stdio server connecting **Claude Desktop**, **Cursor**, **Windsurf**, **VS Code GitHub Copilot**, **Google Antigravity**, and custom AI agents directly to **[ClimeqAI](https://climeqai.com)** — the Autonomous Sustainability Operating System powered by **VALENQ Engine**.
 
 - **Website:** [https://climeqai.com](https://climeqai.com)
-- **Live Platform (Free Core Tier):** [https://app.climeqai.com/signup](https://app.climeqai.com/signup)
+- **Live Platform (Free Core Tier):** [https://climeqai.com/signup](https://app.climeqai.com/signup)
 - **API & MCP Documentation:** [https://climeqai.com/docs?lang=en](https://climeqai.com/docs?lang=en)
 - **OpenAPI 3.1 Schema:** [`schemas/openapi.json`](./schemas/openapi.json) (`https://app.climeqai.com/assets/api/openapi.json`)
 - **Postman Collection v2.1:** [`schemas/climeqai.postman_collection.json`](./schemas/climeqai.postman_collection.json) (`https://app.climeqai.com/assets/api/climeqai.postman_collection.json`)
