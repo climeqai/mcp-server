@@ -1,0 +1,65 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.climeqai/mcp-server",
+  "title": "ClimeqAI Carbon & Sustainability MCP Server",
+  "description": "Carbon accounting, VALENQ emission factor mapping, ISO 14067 LCA, EU CBAM & DPP verification.",
+  "version": "1.2.0",
+  "websiteUrl": "https://climeqai.com/docs/api-tools-mcp",
+  "icons": [
+    {
+      "src": "https://climeqai.com/assets/logo.png",
+      "mimeType": "image/png"
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/climeqai/mcp-server",
+    "source": "github",
+    "id": "1467482850"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@climeqai/mcp-server",
+      "version": "1.2.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "CLIMEQ_API_KEY",
+          "description": "ClimeqAI M2M API Key (sust_<48_hex>) from Security -> API Keys. Optional only for public climeq_verify_dpp.",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string",
+          "placeholder": "sust_your_48_character_hex_api_key"
+        },
+        {
+          "name": "CLIMEQ_BASE_URL",
+          "description": "Target ClimeqAI API base URL.",
+          "isRequired": false,
+          "isSecret": false,
+          "format": "string",
+          "default": "https://app.climeqai.com"
+        },
+        {
+          "name": "CLIMEQ_DATA_VERSION",
+          "description": "Default emission factor catalog version selector.",
+          "isRequired": false,
+          "isSecret": false,
+          "format": "string",
+          "default": "^2026.1"
+        },
+        {
+          "name": "CLIMEQ_TIMEOUT_MS",
+          "description": "HTTP request timeout in milliseconds.",
+          "isRequired": false,
+          "isSecret": false,
+          "format": "number",
+          "default": "30000"
+        }
+      ]
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 # `@climeqai/mcp-server` — Official ClimeqAI & VALENQ Engine MCP Server
 
 [![MCP Protocol](https://img.shields.io/badge/MCP-2025--03--26%20%7C%202024--11--05-09090B?style=flat-square)](https://modelcontextprotocol.io)
-[![Version](https://img.shields.io/badge/version-1.2.0-047857?style=flat-square)](https://climeqai.com/docs?lang=en)
+[![Version](https://img.shields.io/badge/version-1.2.0-047857?style=flat-square)](https://climeqai.com/docs/api-tools-mcp)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D18.0.0-339933?style=flat-square)](https://nodejs.org)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-09090B?style=flat-square)](#)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square)](./LICENSE)
@@ -9,8 +9,8 @@
 Official zero-dependency **Model Context Protocol (MCP)** stdio server connecting **Claude Desktop**, **Cursor**, **Windsurf**, **VS Code GitHub Copilot**, **Google Antigravity**, and custom AI agents directly to **[ClimeqAI](https://climeqai.com)** — the Autonomous Sustainability Operating System powered by **VALENQ Engine**.
 
 - **Website:** [https://climeqai.com](https://climeqai.com)
-- **Live Platform (Free Core Tier):** [https://climeqai.com/signup](https://app.climeqai.com/signup)
-- **API & MCP Documentation:** [https://climeqai.com/docs?lang=en](https://climeqai.com/docs?lang=en)
+- **Live Platform (Free Core Tier):** [https://climeqai.com/signup](https://climeqai.com/signup)
+- **API & MCP Documentation:** [https://climeqai.com/docs/api-tools-mcp](https://climeqai.com/docs/api-tools-mcp)
 - **OpenAPI 3.1 Schema:** [`schemas/openapi.json`](./schemas/openapi.json) (`https://app.climeqai.com/assets/api/openapi.json`)
 - **Postman Collection v2.1:** [`schemas/climeqai.postman_collection.json`](./schemas/climeqai.postman_collection.json) (`https://app.climeqai.com/assets/api/climeqai.postman_collection.json`)
 
@@ -50,7 +50,7 @@ node --test ./test/mcp-server.test.mjs
 
 ## Getting Your API Key
 
-1. Sign in or create a free account at **[https://app.climeqai.com/signup](https://app.climeqai.com/signup)** (*ClimeqAI Core includes 250 monthly API/MCP requests free — no credit card required*).
+1. Sign in or create a free account at **[https://climeqai.com/signup](https://climeqai.com/signup)** (*ClimeqAI Core includes 250 monthly API/MCP requests free — no credit card required*).
 2. Navigate to **Security → API Keys** in the left sidebar.
 3. Generate an M2M API Key (`sust_<48_hex_characters>`).
 
