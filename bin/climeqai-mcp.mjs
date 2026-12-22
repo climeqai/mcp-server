@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * ClimeqAI & VALENQ Engine Official Model Context Protocol (MCP) Server (v1.2.0)
+ * ClimeqAI & VALENQ Engine Official Model Context Protocol (MCP) Server (v1.2.2)
  *
  * Zero-dependency Node.js (>= 18) stdio MCP server compatible with Claude Desktop,
  * Cursor, Windsurf, VS Code GitHub Copilot, and custom MCP clients.
@@ -13,7 +13,7 @@
  */
 
 const SERVER_NAME = "climeqai-mcp-server";
-const SERVER_VERSION = "1.2.0";
+const SERVER_VERSION = "1.2.2";
 const SUPPORTED_PROTOCOL_VERSIONS = ["2025-03-26", "2024-11-05"];
 
 function getConfig() {
