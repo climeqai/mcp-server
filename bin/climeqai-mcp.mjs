@@ -966,7 +966,7 @@ export function startStdioServer() {
   });
 }
 
-// Auto-start when invoked directly via CLI (`node climeqai-mcp.mjs` or `npx @climeqai/mcp-server`)
+// Auto-start when invoked directly via CLI (`node climeqai-mcp.mjs` or `npx climeqai-mcp-server`)
 const isMain =
   process.argv[1] &&
   (process.argv[1].endsWith("climeqai-mcp.mjs") ||

@@ -1,4 +1,4 @@
-# `@climeqai/mcp-server` — Official ClimeqAI & VALENQ Engine MCP Server
+# `climeqai-mcp-server` — Official ClimeqAI & VALENQ Engine MCP Server
 
 [![MCP Protocol](https://img.shields.io/badge/MCP-2025--03--26%20%7C%202024--11--05-09090B?style=flat-square)](https://modelcontextprotocol.io)
 [![Version](https://img.shields.io/badge/version-1.2.0-047857?style=flat-square)](https://climeqai.com/docs/api-tools-mcp)
