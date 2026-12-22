@@ -1,6 +1,6 @@
 {
   "name": "climeqai-mcp-server",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "mcpName": "io.github.climeqai/mcp-server",
   "description": "Official 23-tool Model Context Protocol (MCP) Server for ClimeqAI & VALENQ Engine — automated carbon accounting, global & custom emission factors, product life-cycle impact (LCA), supply chain ESG, and Digital Product Passports.",
   "license": "Apache-2.0",

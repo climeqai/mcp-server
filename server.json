@@ -3,7 +3,7 @@
   "name": "io.github.climeqai/mcp-server",
   "title": "ClimeqAI Carbon & Sustainability MCP Server",
   "description": "Carbon accounting, VALENQ emission factor mapping, ISO 14067 LCA, EU CBAM & DPP verification.",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "websiteUrl": "https://climeqai.com/docs/api-tools-mcp",
   "icons": [
     {
@@ -21,7 +21,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "climeqai-mcp-server",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
