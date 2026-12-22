@@ -1,18 +1,20 @@
 # `climeqai-mcp-server` — Official ClimeqAI & VALENQ Engine MCP Server
 
+[![npm version](https://img.shields.io/npm/v/climeqai-mcp-server?style=flat-square&color=047857)](https://www.npmjs.com/package/climeqai-mcp-server)
+[![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.climeqai%2Fmcp--server-2563EB?style=flat-square)](https://registry.modelcontextprotocol.io/v0/servers?search=climeqai)
 [![MCP Protocol](https://img.shields.io/badge/MCP-2025--03--26%20%7C%202024--11--05-09090B?style=flat-square)](https://modelcontextprotocol.io)
-[![Version](https://img.shields.io/badge/version-1.2.0-047857?style=flat-square)](https://climeqai.com/docs/api-tools-mcp)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D18.0.0-339933?style=flat-square)](https://nodejs.org)
-[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-09090B?style=flat-square)](#)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square)](./LICENSE)
+[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-09090B?style=flat-square)](https://www.npmjs.com/package/climeqai-mcp-server)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square)](https://github.com/climeqai/mcp-server/blob/main/LICENSE)
 
 Official zero-dependency **Model Context Protocol (MCP)** stdio server connecting **Claude Desktop**, **Cursor**, **Windsurf**, **VS Code GitHub Copilot**, **Google Antigravity**, and custom AI agents directly to **[ClimeqAI](https://climeqai.com)** — the Autonomous Sustainability Operating System powered by **VALENQ Engine**.
 
 - **Website:** [https://climeqai.com](https://climeqai.com)
 - **Live Platform (Free Core Tier):** [https://climeqai.com/signup](https://climeqai.com/signup)
 - **API & MCP Documentation:** [https://climeqai.com/docs/api-tools-mcp](https://climeqai.com/docs/api-tools-mcp)
-- **OpenAPI 3.1 Schema:** [`schemas/openapi.json`](./schemas/openapi.json) (`https://app.climeqai.com/assets/api/openapi.json`)
-- **Postman Collection v2.1:** [`schemas/climeqai.postman_collection.json`](./schemas/climeqai.postman_collection.json) (`https://app.climeqai.com/assets/api/climeqai.postman_collection.json`)
+- **Open Emission Factors Catalog:** [https://climeqai.com/emission-factors](https://climeqai.com/emission-factors)
+- **OpenAPI 3.1 Schema:** [`schemas/openapi.json`](https://github.com/climeqai/mcp-server/blob/main/schemas/openapi.json) ([Live JSON](https://climeqai.com/assets/api/openapi.json))
+- **Postman Collection v2.1:** [`schemas/climeqai.postman_collection.json`](https://github.com/climeqai/mcp-server/blob/main/schemas/climeqai.postman_collection.json) ([Live JSON](https://climeqai.com/assets/api/climeqai.postman_collection.json))
 
 ---
 
@@ -28,22 +30,27 @@ Official zero-dependency **Model Context Protocol (MCP)** stdio server connectin
 
 ## Quick Start
 
-### Option A: Zero-Install Single-File Setup (Recommended)
+### Option A: Run Directly with `npx` (Recommended)
 
-Download the standalone zero-dependency `.mjs` executable directly:
+No manual download or clone required — run straight from npm:
+
+```bash
+npx -y climeqai-mcp-server
+```
+
+Or install globally:
+
+```bash
+npm install -g climeqai-mcp-server
+climeqai-mcp
+```
+
+### Option B: Standalone Single-File `.mjs` (Air-Gapped / Zero-npm)
 
 ```bash
 mkdir -p ~/.climeqai
-curl -fsSL https://app.climeqai.com/assets/api/climeqai-mcp-server.mjs \
+curl -fsSL https://climeqai.com/assets/api/climeqai-mcp-server.mjs \
   -o ~/.climeqai/climeqai-mcp-server.mjs
-```
-
-### Option B: Clone from GitHub
-
-```bash
-git clone https://github.com/climeqai/mcp-server.git
-cd mcp-server
-node --test ./test/mcp-server.test.mjs
 ```
 
 ---
@@ -66,8 +73,8 @@ node --test ./test/mcp-server.test.mjs
 {
   "mcpServers": {
     "climeqai": {
-      "command": "node",
-      "args": ["/Users/YOUR_USERNAME/.climeqai/climeqai-mcp-server.mjs"],
+      "command": "npx",
+      "args": ["-y", "climeqai-mcp-server"],
       "env": {
         "CLIMEQ_API_KEY": "sust_your_48_character_hex_api_key",
         "CLIMEQ_BASE_URL": "https://app.climeqai.com",
@@ -85,8 +92,8 @@ node --test ./test/mcp-server.test.mjs
   "servers": {
     "climeqai": {
       "type": "stdio",
-      "command": "node",
-      "args": ["/Users/YOUR_USERNAME/.climeqai/climeqai-mcp-server.mjs"],
+      "command": "npx",
+      "args": ["-y", "climeqai-mcp-server"],
       "env": {
         "CLIMEQ_API_KEY": "${input:climeqApiKey}",
         "CLIMEQ_BASE_URL": "https://app.climeqai.com"
@@ -102,8 +109,8 @@ node --test ./test/mcp-server.test.mjs
 {
   "mcpServers": {
     "climeqai": {
-      "command": "node",
-      "args": ["/Users/YOUR_USERNAME/.climeqai/climeqai-mcp-server.mjs"],
+      "command": "npx",
+      "args": ["-y", "climeqai-mcp-server"],
       "env": {
         "CLIMEQ_API_KEY": "sust_your_48_character_hex_api_key",
         "CLIMEQ_BASE_URL": "https://app.climeqai.com",
@@ -172,18 +179,18 @@ node --test ./test/mcp-server.test.mjs
 
 ## OpenAPI 3.1 & Client SDK Generation
 
-This repository also includes the official OpenAPI 3.1 specification ([`schemas/openapi.json`](./schemas/openapi.json)) and Postman Collection ([`schemas/climeqai.postman_collection.json`](./schemas/climeqai.postman_collection.json)):
+This repository also includes the official OpenAPI 3.1 specification ([`schemas/openapi.json`](https://github.com/climeqai/mcp-server/blob/main/schemas/openapi.json)) and Postman Collection ([`schemas/climeqai.postman_collection.json`](https://github.com/climeqai/mcp-server/blob/main/schemas/climeqai.postman_collection.json)):
 
 ```bash
 # Generate TypeScript (Fetch) Client SDK
 npx @openapitools/openapi-generator-cli generate \
-  -i ./schemas/openapi.json \
+  -i https://climeqai.com/assets/api/openapi.json \
   -g typescript-fetch \
   -o ./sdk/typescript
 
 # Generate Python (Pydantic v2) Client SDK
 npx @openapitools/openapi-generator-cli generate \
-  -i ./schemas/openapi.json \
+  -i https://climeqai.com/assets/api/openapi.json \
   -g python \
   -o ./sdk/python
 ```
@@ -192,4 +199,4 @@ npx @openapitools/openapi-generator-cli generate \
 
 ## License
 
-Licensed under the [Apache License, Version 2.0](./LICENSE). Copyright © 2026 ClimeqAI (`https://climeqai.com`).
+Licensed under the [Apache License, Version 2.0](https://github.com/climeqai/mcp-server/blob/main/LICENSE). Copyright © 2026 [ClimeqAI](https://climeqai.com).
